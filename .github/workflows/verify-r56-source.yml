@@ -262,7 +262,7 @@ jobs:
           parser = ReportText()
           parser.feed(Path(sys.argv[1]).read_text(errors="replace"))
           print("DEPENDENCY VERIFICATION REPORT:")
-          print("\\n".join(parser.parts))
+          print("\n".join(parser.parts))
           PY
             fi
             exit 1
