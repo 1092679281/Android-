@@ -244,7 +244,29 @@ jobs:
           print("R58.2 compile fix applied: pass log function value, not invalid ::log reference")
           PY
           chmod +x ./gradlew
-          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain --rerun-tasks spotlessApply
+          if ! ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain --rerun-tasks spotlessApply; then
+            report="$(find build/reports/dependency-verification -type f -name '*.html' | sort | tail -1)"
+            if [[ -n "$report" ]]; then
+              python3 - "$report" <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+          class ReportText(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+              def handle_data(self, data):
+                  value = " ".join(data.split())
+                  if value:
+                      self.parts.append(value)
+          parser = ReportText()
+          parser.feed(Path(sys.argv[1]).read_text(errors="replace"))
+          print("DEPENDENCY VERIFICATION REPORT:")
+          print("\\n".join(parser.parts))
+          PY
+            fi
+            exit 1
+          fi
           python3 "$GITHUB_WORKSPACE/kit/r56-build/maintenance/normalize-r58-formatting.py"
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain --rerun-tasks spotlessCheck
           zip -qr "${RUNNER_TEMP}/mcarplay-R58.2-0.1.45-candidate-source.zip" . \
