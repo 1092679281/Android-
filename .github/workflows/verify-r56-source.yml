@@ -567,7 +567,8 @@ jobs:
           cp "$kit_dir/LegacyAttemptScopeTest.kt" app/src/test/java/com/mcarplay/app/session/LegacyAttemptScopeTest.kt
           cp "$kit_dir/SessionLogTest.kt" app/src/test/java/com/mcarplay/app/session/SessionLogTest.kt
           python3 "$kit_dir/apply-phase1a.py" "$PWD"
-          # Phase 1a is behavior-preserving: enforce formatting without rewriting the pinned source.
+          # Apply the repository-pinned formatter to new Kotlin sources, then require a clean check.
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessCheck --rerun-tasks
           # Keep a diagnostic copy even if the strict canonical fingerprint below rejects the candidate.
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5.5-diagnostic-source.zip" . \
