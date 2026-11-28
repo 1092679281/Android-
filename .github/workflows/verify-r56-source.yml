@@ -596,7 +596,7 @@ jobs:
               digest.update(relative.encode("utf-8") + bytes([0]) + sha256(content).digest() + bytes([10]))
           actual = digest.hexdigest()
           print(f"R58.5.5 candidate: files={len(files)} tree_sha256={actual}")
-          if len(files) != 850 or actual != "abc0d9eabd7ad6f273bb6eff48bdc9cbe012616766c4dd2363230061208a4cf0":
+          if len(files) != 850 or actual != "3b704fb8f83ba3c6f354291131be4fbcb9e9b2646e059138a5e0e72863864a7e":
               raise SystemExit("R58.5.5 canonical source fingerprint mismatch")
           PY
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip" . \
