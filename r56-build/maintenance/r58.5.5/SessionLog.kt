@@ -22,7 +22,7 @@ internal class SessionLog(
         persist(clean)
         if (!enabled) return
         val line = synchronized(lock) {
-            val stamped = "[$timestamp()}] $clean\n"
+            val stamped = "[${timestamp()}] $clean\n"
             builder.append(stamped)
             if (builder.length > MAX_BUFFER_CHARS) builder.delete(0, builder.length - TRIM_TO_CHARS)
             stamped
