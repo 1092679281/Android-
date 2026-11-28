@@ -208,7 +208,7 @@ controller.write_text(source)
 architecture = root / "docs/ARCHITECTURE-REFACTOR.md"
 doc = architecture.read_text()
 old_status = (
-    "状态：**Phase 0 的代码护栏已在 refactor/session-phase0-guardrails 完成（只加测试与工具，不改生产代码）；基线实车报告待采集；\n"
+    "状态：**Phase 0 的代码护栏已在 `refactor/session-phase0-guardrails` 完成（只加测试与工具，不改生产代码）；基线实车报告待采集；\\n"
     "Phase 1 起尚未开始。** 2026-11-10 对照代码复查后修订过一次，改动见文末「修订记录」。本文仍是讨论稿：第 9 节的问题确认后再定稿、拆 PR。"
 )
 new_status = (
@@ -219,11 +219,13 @@ new_status = (
 doc = replace_once(doc, old_status, new_status, "architecture status")
 marker = "## 1. 背景与目标\n"
 note = (
-    "> **R58.5.5 Phase 1a 候选（2026-11-28）**：新增 AttemptScope / LegacyAttemptScope，"
-    "在端点流程中先通过接口读取既有 connectCancelled 与 ReceiverObservation 所有权；新增 "
-    "SessionUiPort 作为 Activity 可替换回调边界；将有界日志缓冲、NUL 清理、logcat/私有文件写入及"
-    "增量 UI 行派发收进 SessionLog。门面属性名和同步语义保持不变，不改变协议顺序、时序常量或日志文本。"
-    "T0 Android CI 通过前仍视为候选。\n\n"
+    "> **R58.5.5 Phase 1a 候选（2026-11-28）**：新增 `AttemptScope` / `LegacyAttemptScope`，"
+    "在端点流程中先通过接口读取既有 `connectCancelled` 与 `ReceiverObservation` 所有权；新增 "
+    `SessionUiPort` + " 作为 Activity 可替换回调边界；将有界日志缓冲、NUL 清理、logcat/私有文件写入及"
+    "增量 UI 行派发收进 `SessionLog`。门面属性名和同步语义保持不变，不改变协议顺序、时序常量或日志文本。"
+    "T0 Android CI 通过前仍视为候选。
+
+"
 )
 doc = replace_once(doc, marker, note + marker, "architecture Phase 1a note")
 architecture.write_text(doc)
