@@ -218,14 +218,13 @@ new_status = (
 )
 doc = replace_once(doc, old_status, new_status, "architecture status")
 marker = "## 1. 背景与目标\n"
+tick = chr(96)
 note = (
-    "> **R58.5.5 Phase 1a 候选（2026-11-28）**：新增 `AttemptScope` / `LegacyAttemptScope`，"
-    "在端点流程中先通过接口读取既有 `connectCancelled` 与 `ReceiverObservation` 所有权；新增 "
-    `SessionUiPort` + " 作为 Activity 可替换回调边界；将有界日志缓冲、NUL 清理、logcat/私有文件写入及"
-    "增量 UI 行派发收进 `SessionLog`。门面属性名和同步语义保持不变，不改变协议顺序、时序常量或日志文本。"
-    "T0 Android CI 通过前仍视为候选。
-
-"
+    f"> **R58.5.5 Phase 1a 候选（2026-11-28）**：新增 {tick}AttemptScope{tick} / {tick}LegacyAttemptScope{tick}，"
+    f"在端点流程中先通过接口读取既有 {tick}connectCancelled{tick} 与 {tick}ReceiverObservation{tick} 所有权；新增 "
+    f"{tick}SessionUiPort{tick} 作为 Activity 可替换回调边界；将有界日志缓冲、NUL 清理、logcat/私有文件写入及"
+    f"增量 UI 行派发收进 {tick}SessionLog{tick}。门面属性名和同步语义保持不变，不改变协议顺序、时序常量或日志文本。"
+    "T0 Android CI 通过前仍视为候选。\n\n"
 )
 doc = replace_once(doc, marker, note + marker, "architecture Phase 1a note")
 architecture.write_text(doc)
