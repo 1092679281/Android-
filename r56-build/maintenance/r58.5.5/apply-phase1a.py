@@ -208,7 +208,7 @@ controller.write_text(source)
 architecture = root / "docs/ARCHITECTURE-REFACTOR.md"
 doc = architecture.read_text()
 old_status = (
-    "状态：**Phase 0 的代码护栏已在 `refactor/session-phase0-guardrails` 完成（只加测试与工具，不改生产代码）；基线实车报告待采集；\\n"
+    "状态：**Phase 0 的代码护栏已在 `refactor/session-phase0-guardrails` 完成（只加测试与工具，不改生产代码）；基线实车报告待采集；\n"
     "Phase 1 起尚未开始。** 2026-11-10 对照代码复查后修订过一次，改动见文末「修订记录」。本文仍是讨论稿：第 9 节的问题确认后再定稿、拆 PR。"
 )
 new_status = (
