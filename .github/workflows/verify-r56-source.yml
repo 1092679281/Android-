@@ -540,7 +540,10 @@ jobs:
           encoded="$GITHUB_WORKSPACE/kit/r56-build/maintenance/R58.5.5-phase1a-session-ports.patch.gz.b64"
           archive="$RUNNER_TEMP/R58.5.5-phase1a-session-ports.patch.gz"
           base64 --decode "$encoded" > "$archive"
-          echo "9b11fcd8837e7f1b927cebbc32fe13cc96f511084dc20caf56a3753b4cd9e4d8  $archive" | sha256sum --check
+          actual_patch_sha="$(sha256sum "$archive" | cut -d' ' -f1)"
+          echo "Decoded R58.5.5 patch SHA-256: $actual_patch_sha"
+          gzip -t "$archive"
+          test "$actual_patch_sha" = "9b11fcd8837e7f1b927cebbc32fe13cc96f511084dc20caf56a3753b4cd9e4d8"
           patch="$RUNNER_TEMP/R58.5.5-phase1a-session-ports.patch"
           gzip -dc "$archive" > "$patch"
           test -s "$patch"
