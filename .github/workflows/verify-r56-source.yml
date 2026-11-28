@@ -537,18 +537,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          encoded="$GITHUB_WORKSPACE/kit/r56-build/maintenance/R58.5.5-phase1a-session-ports.patch.gz.b64"
-          archive="$RUNNER_TEMP/R58.5.5-phase1a-session-ports.patch.gz"
-          base64 --decode "$encoded" > "$archive"
-          actual_patch_sha="$(sha256sum "$archive" | cut -d' ' -f1)"
-          echo "Decoded R58.5.5 patch SHA-256: $actual_patch_sha"
-          gzip -t "$archive"
-          test "$actual_patch_sha" = "9b11fcd8837e7f1b927cebbc32fe13cc96f511084dc20caf56a3753b4cd9e4d8"
-          patch="$RUNNER_TEMP/R58.5.5-phase1a-session-ports.patch"
-          gzip -dc "$archive" > "$patch"
-          test -s "$patch"
-          git apply --check "$patch"
-          git apply "$patch"
+          kit_dir="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.5"
+          mkdir -p app/src/main/java/com/mcarplay/app/session app/src/test/java/com/mcarplay/app/session
+          cp "$kit_dir/AttemptScope.kt" app/src/main/java/com/mcarplay/app/session/AttemptScope.kt
+          cp "$kit_dir/SessionUiPort.kt" app/src/main/java/com/mcarplay/app/session/SessionUiPort.kt
+          cp "$kit_dir/SessionLog.kt" app/src/main/java/com/mcarplay/app/session/SessionLog.kt
+          cp "$kit_dir/LegacyAttemptScopeTest.kt" app/src/test/java/com/mcarplay/app/session/LegacyAttemptScopeTest.kt
+          cp "$kit_dir/SessionLogTest.kt" app/src/test/java/com/mcarplay/app/session/SessionLogTest.kt
+          python3 "$kit_dir/apply-phase1a.py" "$PWD"
           # Phase 1a is behavior-preserving: enforce formatting without rewriting the pinned source.
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessCheck --rerun-tasks
           # Keep a diagnostic copy even if the strict canonical fingerprint below rejects the candidate.
@@ -577,7 +573,7 @@ jobs:
               digest.update(relative.encode("utf-8") + bytes([0]) + sha256(content).digest() + bytes([10]))
           actual = digest.hexdigest()
           print(f"R58.5.5 candidate: files={len(files)} tree_sha256={actual}")
-          if len(files) != 850 or actual != "09a1f0a21ee76ec3dcf357b8a36359cb15db1b883d224be21b660a5cab014a63":
+          if len(files) != 850 or actual != "abc0d9eabd7ad6f273bb6eff48bdc9cbe012616766c4dd2363230061208a4cf0":
               raise SystemExit("R58.5.5 canonical source fingerprint mismatch")
           PY
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip" . \
