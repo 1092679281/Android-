@@ -78,3 +78,11 @@ GitHub Actions Secrets 的实际值无法从仓库源码读取。不要因为看
   应用只会发现已公开、有匹配 APK 的发行项。签名不匹配、版本退回和重复标签都会阻止发布。
 - PR 演练使用单次测试密钥签发两个版本，在 Android 17 模拟器覆盖安装，检查版本、
   安装记录和已有通知授权。测试证书只用于该次演练。
+
+## R58.5.5 Phase 1a source adapters
+
+The Phase 1a source files are versioned under `r56-build/maintenance/r58.5.5/`.
+The source-validation workflow copies those files into the reconstructed application source,
+applies the deterministic controller adapter script, runs the pinned Spotless formatter and
+check, then enforces the canonical 850-file source fingerprint before Android tests and builds.
+Do not substitute an unverified patch archive or bypass the fingerprint gate.
