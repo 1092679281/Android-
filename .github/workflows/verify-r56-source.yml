@@ -2,7 +2,7 @@ name: Reconstruct and validate R56 plus maintenance candidates
 
 on:
   push:
-    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity]
+    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity, feat/ios-glass-ui-r58.5.12-clean]
     paths:
       - "r56-build/**"
       - ".github/workflows/verify-r56-source.yml"
@@ -917,9 +917,66 @@ jobs:
               raise SystemExit("R58.5.11 source and OTA archive do not match")
           PY
 
+      - name: Apply R58.5.12 iOS glass UI refactor
+        id: r58512
+        if: ${{ steps.r58511.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/r44-baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$GITHUB_WORKSPACE/r56-build/maintenance/r58.5.12"
+          archive="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch.bz2"
+          cat "$payload/patch.b64.part00" "$payload/patch.b64.part01" "$payload/patch.b64.part02" "$payload/patch.b64.part03" "$payload/patch.b64.part04" "$payload/patch.b64.part05" | base64 --decode > "$archive"
+          echo "6b35e32206553b36bf784405d464eb791b9790d39c5acbcf778609e427d0aa24  $archive" | sha256sum --check
+          patch="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch"
+          bzip2 -dc "$archive" > "$patch"
+          echo "3151e6c17d018de5af68307e4d3ed08b66ea00cd1c6c5d88a886aff5ba91a523  $patch" | sha256sum --check
+          git apply --check "$patch"
+          git apply "$patch"
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessCheck --rerun-tasks
+          zip -qr "$RUNNER_TEMP/mcarplay-R58.5.12-diagnostic-source.zip" . \
+            -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+          candidate_zip="$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip"
+          rm -f "$candidate_zip"
+          zip -qr "$candidate_zip" . \
+            -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+          python3 - "$candidate_zip" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from zipfile import ZipFile
+          import sys
+
+          ignored = {".git", ".gradle", "build", "__pycache__"}
+
+          def tree_digest(root):
+              files = sorted(
+                  path for path in root.rglob("*")
+                  if path.is_file()
+                  and not ignored.intersection(path.relative_to(root).parts)
+                  and path.relative_to(root).as_posix() != "gradle/verification-metadata.xml"
+              )
+              digest = sha256()
+              for path in files:
+                  relative = path.relative_to(root).as_posix()
+                  digest.update(relative.encode("utf-8") + bytes([0]) + sha256(path.read_bytes()).digest() + bytes([10]))
+              return len(files), digest.hexdigest()
+
+          source_count, source_hash = tree_digest(Path.cwd())
+          with TemporaryDirectory() as temporary:
+              with ZipFile(sys.argv[1]) as archive:
+                  archive.extractall(temporary)
+              archive_count, archive_hash = tree_digest(Path(temporary))
+          print(f"R58.5.12 candidate: files={source_count} tree_sha256={source_hash}")
+          print(f"R58.5.12 OTA archive: files={archive_count} tree_sha256={archive_hash}")
+          if source_count < 870 or archive_count != source_count or archive_hash != source_hash:
+              raise SystemExit("R58.5.12 source and OTA archive do not match")
+          PY
+
       - name: Verify pinned Gradle dependency checksums before Android build
         id: dependency_checksums
-        if: ${{ steps.r58511.outcome == 'success' }}
+        if: ${{ steps.r58512.outcome == 'success' }}
         working-directory: ${{ runner.temp }}/r44-baseline
         shell: bash
         run: |
@@ -1049,6 +1106,7 @@ jobs:
             ${{ runner.temp }}/mcarplay-R58.5.9-diagnostic-source.zip
             ${{ runner.temp }}/mcarplay-R58.5.10-diagnostic-source.zip
             ${{ runner.temp }}/mcarplay-R58.5.11-diagnostic-source.zip
+            ${{ runner.temp }}/mcarplay-R58.5.12-diagnostic-source.zip
             ${{ runner.temp }}/r58-apk-verification.txt
             ${{ runner.temp }}/Android-17-*.txt
             ${{ runner.temp }}/Android-17-emulator.log
