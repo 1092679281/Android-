@@ -1083,7 +1083,7 @@ jobs:
                   content = path.read_bytes()
                   if relative == "app/src/main/java/com/mcarplay/app/SessionController.kt":
                       content = content.replace(
-                          b"if (!isDisconnecting() &&\\n                                        !connectCancelled &&",
+                          b"if (!isDisconnecting() &&\n                                        !connectCancelled &&",
                           b"if (!isDisconnecting() && !connectCancelled &&",
                       )
                   digest.update(relative.encode("utf-8") + bytes([0]) + sha256(content).digest() + bytes([10]))
