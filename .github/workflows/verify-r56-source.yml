@@ -769,6 +769,53 @@ jobs:
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip" . \
             -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
 
+      - name: Apply R58.5.10 Phase 2c.1 CarWifiJoiner binding core
+        id: r58510
+        if: ${{ steps.r58510.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/r44-baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.10/R58.5.10-car-wifi-joiner.patch.bz2"
+          echo "737049ef7b7e94ef996f954abe296dd53b20358e5c3fd23390a75a2fb2b94f76  $archive" | sha256sum --check
+          patch="$RUNNER_TEMP/R58.5.10-car-wifi-joiner.patch"
+          bzip2 -dc "$archive" > "$patch"
+          echo "ca74362428cc502ef02fc0ffb65ca7c48f62f0c69de98d636d2f19e75e1f2d25  $patch" | sha256sum --check
+          git apply --check "$patch"
+          git apply "$patch"
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
+          zip -qr "$RUNNER_TEMP/mcarplay-R58.5.10-diagnostic-source.zip" . \
+            -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessCheck --rerun-tasks
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          root = Path.cwd()
+          ignored = {".git", ".gradle", "build", "__pycache__"}
+          files = sorted(
+              p for p in root.rglob("*")
+              if p.is_file()
+              and not ignored.intersection(p.relative_to(root).parts)
+              and p.relative_to(root).as_posix() != "gradle/verification-metadata.xml"
+          )
+          digest = sha256()
+          for path in files:
+              relative = path.relative_to(root).as_posix()
+              content = path.read_bytes()
+              if relative == "app/src/main/java/com/mcarplay/app/SessionController.kt":
+                  content = content.replace(
+                      b"if (!isDisconnecting() &&\n                                        !connectCancelled &&",
+                      b"if (!isDisconnecting() && !connectCancelled &&",
+                  )
+              digest.update(relative.encode("utf-8") + bytes([0]) + sha256(content).digest() + bytes([10]))
+          actual = digest.hexdigest()
+          print(f"R58.5.10 candidate: files={len(files)} tree_sha256={actual}")
+          if len(files) != 859 or actual != "0000000000000000000000000000000000000000000000000000000000000000":
+              raise SystemExit("R58.5.10 canonical source fingerprint mismatch")
+          PY
+          zip -qr "$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip" . \
+            -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+
       - name: Verify pinned Gradle dependency checksums before Android build
         id: dependency_checksums
         if: ${{ steps.r5859.outcome == 'success' }}
@@ -899,6 +946,7 @@ jobs:
             ${{ runner.temp }}/mcarplay-R58.5.7-diagnostic-source.zip
             ${{ runner.temp }}/mcarplay-R58.5.8-diagnostic-source.zip
             ${{ runner.temp }}/mcarplay-R58.5.9-diagnostic-source.zip
+            ${{ runner.temp }}/mcarplay-R58.5.10-diagnostic-source.zip
             ${{ runner.temp }}/r58-apk-verification.txt
             ${{ runner.temp }}/Android-17-*.txt
             ${{ runner.temp }}/Android-17-emulator.log
