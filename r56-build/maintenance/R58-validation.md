@@ -263,3 +263,24 @@ Patch: `r56-build/maintenance/R58.5.4-terminal-mfi-autoconnect-block.patch.bz2`
 - Adds four JVM tests: five supported command routes, unknown/missing type fallback, stale-attempt drop, and exact type matching. An isolated Kotlin compiler smoke test passed locally. The full Gradle/Android suite is not available in the local container (Gradle distribution download is blocked); GitHub CI is authoritative.
 - CI run [46219887497](https://github.com/1092679281/Android-/actions/runs/46219887497) completed the Phase 1a/1b/1c replay successfully. Phase 2a `spotlessApply` and `spotlessCheck` both passed; the strict fingerprint gate correctly rejected the pre-format local hash `394446c7521c924fdf0e45e99b9a0df0745e3c62c7c4b3968aff4f42c3d92412`. Recomputing from the uploaded CI diagnostic source confirms the post-Spotless canonical tree is 856 files, SHA-256 `db072a03c4444035b99e3aec0291ad47982ab899520e8ac8e079953b98418a3b`. The Android and OTA gates are now pinned to this post-format value and must pass on rerun.
 - T0 Android CI, both Debug variants, Release/R8, Android 17 startup and OTA in-place update are pending. Do not distribute this candidate until the strict source fingerprint and all CI/OTA gates pass. Production signer continuity with the previously installed R58.5 Debug APK remains a separate release gate.
+
+
+## R58.5.8 Phase 2a — T0 已通过（2026-11-29）
+
+- 最终源码提交：`daabd50304ba92d29b521ef05a2a7dfb10cc9976`；856 文件 CI Spotless 后指纹：`db072a03c4444035b99e3aec0291ad47982ab899520e8ac8e079953b98418a3b`。
+- [Android CI 46220704952](https://github.com/1092679281/Android-/actions/runs/46220704952) 全部通过：Standard 1,526、Remote 1,551，共 3,077 个单测；失败、错误、跳过均为 0。Spotless、严格 Gradle 依赖校验、Lint、Debug 两变体、Release/R8 两变体、Android 17 双变体启动通过。
+- 新增 `session/EventCommandRouter` 与 4 条测试：五类命令分发、未知/缺失命令回退、过期轮次丢弃、严格 type 匹配。
+- [OTA 演练 46220704893](https://github.com/1092679281/Android-/actions/runs/46220704893) 通过：Android 17 上 versionCode 1450000 → 1460000 覆盖安装；appId 10156、firstInstallTime、POST_NOTIFICATIONS 授权与本轮演练签名身份保持，更新后 MainActivity 启动成功。证据：[artifact 15293843312](https://github.com/1092679281/Android-/actions/runs/46220704893/artifacts/15293843312)。
+- CI 源码、Debug APK 与测试报告：[artifact 15294377496](https://github.com/1092679281/Android-/actions/runs/46220704952/artifacts/15294377496)。StandardDebug 与 RemoteDebug 仅供 CI 验证，versionName 仍为 0.1.45-debug；它们不是正式 OTA 包。
+- OTA PR 演练中的 `Build signed standard OTA package` 与 `Upload verified signed OTA package` 按设计跳过；本次只证明同一临时演练密钥下的覆盖安装机制，不是正式签名发布。
+- 当前 CI Debug 证书 SHA-256：`b68a58ec17c0b9664e575c3e3a61921af552fa3965be7f8a8cc6702cb567c5a5`；前一轮 CI Debug 证书为 `ccf90d8e525f23b94c28f04fb917acdc567a907e2c3c0155edb291cd7c934f1b`，两轮不一致。旧 R58.5 用户安装包证书 `24abcd283ba26f3d92c7d1d2d683ac02abc4791c52dc10f55e4f3217e46a6176` 的原始 keystore 未保存，无法用新 Debug APK 直接覆盖。首次迁移到固定签名 StandardRelease 需单独确认数据备份/迁移方案；后续正式版本应持续使用同一 Release keystore。
+- 正式 Release Secrets / `OTA_SIGNER_SHA256` 是否已配置，GitHub 普通仓库接口无法确认；未运行正式签名发布，不生成/轮换密钥，不发布 Release。
+- Phase 2b 开始前，Phase 2a 的 T0 CI/OTA 演练已通过；T1/T2 实车回归与授权 MFi 验证仍待完成。
+
+## R58.5.9 Phase 2b — EndpointResolver candidate (2026-11-29)
+
+- 基于 Phase 2a T0 通过的 856 文件源码指纹 `db072a03c4444035b99e3aec0291ad47982ab899520e8ac8e079953b98418a3b`。
+- 将 ctrl 邀请等待、mDNS 端点解析/合并、配对期间刷新、TXT 字段解析、晚到 0x4301 优先级合并从 SessionController 移入 `net/EndpointResolver`；SessionController 只保留网络/广播/观测归属的注入适配器。
+- 端点解析顺序、IPv6-only 可用判定、网关候选原排序、0x4301 权威字段优先、ACCESSORY 凭据优先、ctrl 新鲜邀请/重公告/mDNS grace 和取消/超时行为均保持原规则；新增纯 JVM DTO `EndpointBrowserInfo`，避免测试依赖 Android NsdServiceInfo。
+- 新增 10 条 EndpointResolver JVM 测试，覆盖 mDNS 字段补全、端口权威性、IPv6-only、网关兜底策略、晚到端点凭据/地址优先级、邀请超时/取消/新鲜邀请与 mDNS grace。
+- 当前提交为候选；Phase 2b T0 Android CI、Release/R8、Android 17 与 OTA 演练尚待通过。T1/T2 实车回归和授权 MFi 验证仍待完成。

@@ -65,6 +65,13 @@
 - 第一次从旧 Debug 安装切换到固定签名的 StandardRelease，需要单独制定一次性迁移/重装方案；不要承诺旧包可无缝覆盖，也不要在没有备份和用户确认时要求卸载。
 - 此后所有 StandardRelease 更新必须持续使用同一份正式 keystore 和同一证书指纹。
 
+## 4.1 R58.5.8 CI Debug 证书观察（2026-11-29）
+
+- R58.5.8 CI StandardDebug / RemoteDebug 证书 SHA-256：`b68a58ec17c0b9664e575c3e3a61921af552fa3965be7f8a8cc6702cb567c5a5`。
+- 前一轮 R58.5.7 CI Debug 证书 SHA-256：`ccf90d8e525f23b94c28f04fb917acdc567a907e2c3c0155edb291cd7c934f1b`。
+- 两轮 CI Debug keystore 不同，Debug artifact 不能作为跨构建覆盖更新包；这符合第 1 节规则。
+- 原用户 R58.5 Debug 证书仍为 `24abcd283ba26f3d92c7d1d2d683ac02abc4791c52dc10f55e4f3217e46a6176`，原始 keystore 未保存，不能从 APK 还原私钥。请勿声称当前 CI Debug APK 可直接覆盖原安装包。
+
 ## 5. 正式发布前检查清单
 
 - [ ] 确认 GitHub Actions Secrets 中已有正确的长期 keystore；如果不存在，先由用户在自己的可信电脑上生成。
