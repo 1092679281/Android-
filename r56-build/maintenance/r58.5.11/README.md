@@ -16,8 +16,9 @@ No iAP2, MFi, AirPlay, media, package identity, signing, or release behavior is 
 
 ## Integrity
 
-- Uncompressed patch SHA-256: `e234cea9ab1e0954a352dd32e6031b61b7111d97916d3fbbcd62f44137aa4343`
-- Compressed patch SHA-256: `f659c0e3f02ec8fc56cad8fc17cde389eba24bef963b3afaf0c43dec81882c18`
+- Uncompressed patch SHA-256: `fe6c37f67730d0b51fb3d85c45334df7f939bf081ea8d69be32ad73d564415c8`
+- Compressed patch SHA-256: `0ee98322fe5af5ad8d73b78852ebded11750db145f16c0ec46d3d485e03efff1`
+- Canonical formatted source tree: 861 files, SHA-256 `534b8be6466e143ed593278c8999d7fb2913473d651a44a329b030ab9e23ed8d`. Both CI and OTA pin this Phase 2c.2 tree.
 - The verification workflow applies the patch only after R58.5.10 passes, runs Spotless, checks the reconstructed source and OTA archive against each other, and then runs the existing Android test, lint, APK, R8, and Android 17 smoke-test gates.
 
 T1/T2 phone, head-unit, and vehicle validation remain separate from CI.
