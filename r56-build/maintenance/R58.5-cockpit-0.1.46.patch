@@ -1,0 +1,2480 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index da078bceeed254b3a1204ff1db8aaaf4a67befd6..0a5ba612ad6356ede3dec33d9d2d516caa66391d 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -15,7 +15,7 @@ plugins {
+  * Optional signed build suffix: -Pmcarplay.buildNumber=N.
+  * Tagged releases use the base version; update it before publishing a new tag.
+  */
+-val appVersionName = "0.1.45"
++val appVersionName = "0.1.46"
+ // 可覆盖安装的 remote 诊断包；兼容第一版诊断包的构建参数。
+ val diagnosticsBuild =
+     providers
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 13aa76642dd1376fc9d0d7be22e261895a3170b7..30f34bb2dfb007ba8da39a82eba968b140a04950 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -27,6 +27,7 @@
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+     <uses-permission android:name="android.permission.WAKE_LOCK" />
++    <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+     <!-- 锁屏不断连：引导用户把本应用加入电池优化豁免（HyperOS 未豁免时锁屏约 9 秒冻结进程） -->
+     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+diff --git a/app/src/main/java/com/mcarplay/app/MainActivity.kt b/app/src/main/java/com/mcarplay/app/MainActivity.kt
+index 1a141a084afda20ea3fe4308e837cb8bda051fa4..5c15538836be36578aaa71977cd98d7c8ae7b50a 100644
+--- a/app/src/main/java/com/mcarplay/app/MainActivity.kt
++++ b/app/src/main/java/com/mcarplay/app/MainActivity.kt
+@@ -24,11 +24,14 @@ import android.widget.FrameLayout
+ import android.widget.ImageView
+ import android.widget.LinearLayout
+ import android.widget.TextView
++import androidx.activity.OnBackPressedCallback
++import androidx.activity.result.IntentSenderRequest
+ import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.appcompat.app.AppCompatActivity
+ import androidx.core.content.ContextCompat
+ import androidx.core.graphics.drawable.DrawableCompat
+ import com.mcarplay.app.bt.AutoReconnectGuard
++import com.mcarplay.app.bt.CompanionWake
+ import com.mcarplay.app.bt.QuickConnectMode
+ import com.mcarplay.app.bt.QuickConnectPrefs
+ import com.mcarplay.app.bt.TargetDevicePrefs
+@@ -55,10 +58,13 @@ import com.mcarplay.app.service.BatteryExemption
+ import com.mcarplay.app.service.CarPlayService
+ import com.mcarplay.app.service.ExternalHuService
+ import com.mcarplay.app.settings.MediaPrefs
++import com.mcarplay.app.settings.WallpaperPrefs
+ import com.mcarplay.app.shizuku.CarInputClient
+ import com.mcarplay.app.shizuku.Shell
+ import com.mcarplay.app.shizuku.ShizukuGate
+ import com.mcarplay.app.ui.BtIdentityDialog
++import com.mcarplay.app.ui.CockpitPages
++import com.mcarplay.app.ui.CockpitPages.Page
+ import com.mcarplay.app.ui.DarkMessageDialog
+ import com.mcarplay.app.ui.EdgeToEdge
+ import com.mcarplay.app.ui.LogConsoleController
+@@ -93,7 +99,9 @@ class MainActivity : AppCompatActivity() {
+     }
+ 
+     private lateinit var deviceSubtitle: TextView
+-    private lateinit var shizukuChip: TextView
++    private lateinit var cockpitPages: CockpitPages
++    private val subpages = mutableListOf<Page>()
++    private var wallpaperPickDark = false
+     private lateinit var shizukuDesc: TextView
+     private lateinit var shizukuBadge: TextView
+     private lateinit var btIdentityDesc: TextView
+@@ -207,6 +215,7 @@ class MainActivity : AppCompatActivity() {
+             override fun run() {
+                 if (isFinishing || isDestroyed) return
+                 tickHero()
++                cockpitPages.refresh()
+                 mainHandler.postDelayed(this, 1_000L)
+             }
+         }
+@@ -241,6 +250,20 @@ class MainActivity : AppCompatActivity() {
+         }
+     }
+ 
++    private val companionLauncher =
++        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { cockpitPages.refresh() }
++
++    private val wallpaperPicker =
++        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
++            if (uri != null) {
++                WallpaperPrefs.save(this, wallpaperPickDark, uri) { success ->
++                    if (!isDestroyed) {
++                        if (success) cockpitPages.refresh() else snack(getString(R.string.cockpit_wallpaper_failed))
++                    }
++                }
++            }
++        }
++
+     private val permissionLauncher =
+         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+             log("BLUETOOTH_CONNECT 授权: $granted")
+@@ -950,7 +973,8 @@ class MainActivity : AppCompatActivity() {
+         appVersionFooter = findViewById(R.id.appVersionFooter)
+         appVersionFooter.text = "${getString(R.string.app_name)} v${BuildConfig.VERSION_NAME}"
+         deviceSubtitle = findViewById(R.id.deviceSubtitle)
+-        shizukuChip = findViewById(R.id.shizukuChip)
++        findViewById<View>(R.id.shizukuChip).setOnClickListener { showVehicleAppearance() }
++        applyVehicleAppearance()
+         shizukuDesc = findViewById(R.id.shizukuDesc)
+         shizukuBadge = findViewById(R.id.shizukuBadge)
+         btIdentityDesc = findViewById(R.id.btIdentityDesc)
+@@ -970,8 +994,12 @@ class MainActivity : AppCompatActivity() {
+         audioTag = findViewById(R.id.audioTag)
+         readyCount = findViewById(R.id.readyCount)
+         currentTab = savedInstanceState?.getInt("glass.currentTab", 0)?.coerceIn(0, 2) ?: 0
++        wallpaperPickDark = savedInstanceState?.getBoolean("cockpit.wallpaperPickDark") ?: false
++        savedInstanceState
++            ?.getStringArrayList("cockpit.subpages")
++            ?.mapNotNull { saved -> Page.entries.firstOrNull { it.name == saved } }
++            ?.let(subpages::addAll)
+         setupGlassAppearance()
+-        setupTabs()
+         readyBody = findViewById(R.id.readyBody)
+         readyChevron = findViewById(R.id.readyChevron)
+         findViewById<View>(R.id.readyHeader).setOnClickListener {
+@@ -1001,7 +1029,6 @@ class MainActivity : AppCompatActivity() {
+         console = LogConsoleController(this, logText)
+         snackbar = findViewById(R.id.snackbar)
+ 
+-        deviceSubtitle.text = deviceName()
+         logText.movementMethod = ScrollingMovementMethod()
+         // 控制台在长页面 ScrollView 内：按下时申请父级不拦截竖向手势，否则无法手动滚动
+         logText.setOnTouchListener { v, event ->
+@@ -1043,7 +1070,7 @@ class MainActivity : AppCompatActivity() {
+                         val granted = grantResult == PackageManager.PERMISSION_GRANTED
+                         log("SHIZUKU: 授权结果 granted=$granted")
+                         updateReadyRow()
+-                        updateShizukuChip()
++                        updateVehicleSubtitle()
+                         if (granted) {
+                             // Shizuku 刚就绪时补一次通知使用权；失败不影响 CarWith 主链路。
+                             ensureNotificationAccessAsync()
+@@ -1112,6 +1139,22 @@ class MainActivity : AppCompatActivity() {
+         console.render(SessionController.logText())
+ 
+         setUpUiControls()
++        cockpitPages =
++            CockpitPages(
++                activity = this,
++                container = findViewById(R.id.cockpitContainer),
++                open = ::openCockpitPage,
++                back = ::backFromCockpitPage,
++                companionAction = ::manageCompanionWake,
++                openCarWith = ::openPhoneCarWith,
++                pickWallpaper = { dark ->
++                    wallpaperPickDark = dark
++                    wallpaperPicker.launch("image/*")
++                },
++                message = { snack(getString(it)) },
++            )
++        cockpitPages.buildVehicle(findViewById(R.id.detailColumn))
++        setupTabs()
+         // 以横屏启动时不会触发 onConfigurationChanged，这里按当前方向定一次排布。
+         // 首次调用时 contentArea 未测量（width=0，只能退回屏宽估算），
+         // 布局完成后再精确重算一次，避免英雄卡宽度与右栏让位差几个像素。
+@@ -1609,7 +1652,7 @@ class MainActivity : AppCompatActivity() {
+         updateAudioTag()
+         updateReadyRow()
+         refreshObservedWifiUi()
+-        updateShizukuChip()
++        updateVehicleSubtitle()
+         updateCarLifeSelfTestRow()
+         updateExternalHuRow()
+         val selected = TargetDevicePrefs.get(this)
+@@ -1998,13 +2041,162 @@ class MainActivity : AppCompatActivity() {
+         }
+     }
+ 
+-    /** 底部标签：0 连接、1 设置、2 诊断。三页是同一个 Activity 里的三个 ScrollView，切换只改可见性。 */
++    /** 车辆、画面、设置。子页保留来源标签，返回时回到上一级。 */
+     private var currentTab = 0
++    private val cockpitBack =
++        object : OnBackPressedCallback(false) {
++            override fun handleOnBackPressed() = backFromCockpitPage()
++        }
+ 
+     private fun setupTabs() {
++        onBackPressedDispatcher.addCallback(this, cockpitBack)
+         val tabs = intArrayOf(R.id.tabConnect, R.id.tabSettings, R.id.tabDiagnostics)
+-        tabs.forEachIndexed { index, id -> findViewById<View>(id).setOnClickListener { setTab(index) } }
+-        setTab(currentTab, animate = false)
++        tabs.forEachIndexed { index, id ->
++            findViewById<View>(id).setOnClickListener { setTab(index) }
++        }
++        findViewById<View>(R.id.btnBackFromDiagnostics).setOnClickListener { backFromCockpitPage() }
++        findViewById<View>(R.id.btnBackFromAdvanced).setOnClickListener { backFromCockpitPage() }
++        renderCockpitPage(animate = false)
++    }
++
++    private fun openCockpitPage(page: Page) {
++        if (subpages.lastOrNull() == page) return
++        subpages.add(page)
++        renderCockpitPage(animate = true)
++    }
++
++    private fun backFromCockpitPage() {
++        if (subpages.isEmpty()) return
++        subpages.removeAt(subpages.lastIndex)
++        renderCockpitPage(animate = true)
++    }
++
++    private fun setTab(index: Int) {
++        val animate = currentTab != index || subpages.isNotEmpty()
++        currentTab = index
++        subpages.clear()
++        renderCockpitPage(animate)
++    }
++
++    private fun renderCockpitPage(animate: Boolean) {
++        val page = subpages.lastOrNull() ?: listOf(null, Page.DISPLAY, Page.SETTINGS)[currentTab]
++        val id =
++            when (page) {
++                null -> R.id.mainScroll
++                Page.DIAGNOSTICS -> R.id.diagnosticsScroll
++                Page.ADVANCED -> R.id.settingsScroll
++                else -> R.id.displayScroll
++            }
++        cockpitBack.isEnabled = subpages.isNotEmpty()
++        intArrayOf(R.id.mainScroll, R.id.displayScroll, R.id.settingsScroll, R.id.diagnosticsScroll).forEach { candidate ->
++            findViewById<View>(candidate).apply {
++                this.animate().cancel()
++                alpha = 1f
++                translationY = 0f
++                visibility = if (id == candidate) View.VISIBLE else View.GONE
++            }
++        }
++        findViewById<View>(R.id.vehicleHeader).visibility = if (page == null) View.VISIBLE else View.GONE
++        findViewById<View>(R.id.heroCard).visibility = if (page == null) View.VISIBLE else View.GONE
++        if (id == R.id.displayScroll && page != null) {
++            cockpitPages.show(page, nested = subpages.isNotEmpty())
++            findViewById<android.widget.ScrollView>(id).scrollTo(0, 0)
++        } else {
++            cockpitPages.hide()
++        }
++        if (page == Page.DIAGNOSTICS) updateNotificationAccessRow()
++        findViewById<GlassDock>(R.id.glassDock).select(currentTab, animate)
++        intArrayOf(R.id.tabConnect, R.id.tabSettings, R.id.tabDiagnostics).forEachIndexed { index, tab ->
++            findViewById<View>(tab).isSelected = index == currentTab
++        }
++        if (animate) UiMotion.reveal(findViewById<View>(id))
++        updateVehicleSubtitle()
++    }
++
++    private fun manageCompanionWake() {
++        val target = TargetDevicePrefs.get(this)
++        if (target == null) {
++            snack(getString(R.string.cockpit_companion_select))
++            targetPickerController.show()
++            return
++        }
++        val wake = CompanionWake(this)
++        val unavailable = { if (!isDestroyed) snack(getString(R.string.cockpit_companion_unavailable)) }
++        if (wake.authorized(target.address)) {
++            androidx.appcompat.app.AlertDialog
++                .Builder(this)
++                .setTitle(R.string.cockpit_companion_revoke)
++                .setMessage(getString(R.string.cockpit_companion_allowed, target.name))
++                .setPositiveButton(R.string.cockpit_companion_revoke) { _, _ ->
++                    if (!wake.revoke(target.address)) unavailable()
++                    cockpitPages.refresh()
++                }.setNegativeButton(R.string.action_cancel, null)
++                .show()
++        } else {
++            wake.authorize(
++                target.address,
++                onConfirmation = { sender ->
++                    if (!isFinishing && !isDestroyed) {
++                        runCatching { companionLauncher.launch(IntentSenderRequest.Builder(sender).build()) }.onFailure { unavailable() }
++                    }
++                },
++                onChanged = { if (!isDestroyed) cockpitPages.refresh() },
++                onFailure = unavailable,
++            )
++        }
++    }
++
++    private fun openPhoneCarWith() {
++        if (CarLifeLauncher.openSettings(this)) return
++        if (!runCatching { startActivity(Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS)) }.isSuccess) {
++            snack(getString(R.string.ma_carwith_settings_failed))
++        }
++    }
++
++    private fun showVehicleAppearance() {
++        val choices = listOf(R.string.cockpit_appearance_system, R.string.cockpit_appearance_blue, R.string.cockpit_appearance_green)
++        val prefs = getSharedPreferences("ui_appearance", MODE_PRIVATE)
++        androidx.appcompat.app.AlertDialog
++            .Builder(this)
++            .setTitle(R.string.cockpit_app_appearance)
++            .setSingleChoiceItems(choices.map(::getString).toTypedArray(), prefs.getInt("vehicle_color", 0)) { dialog, which ->
++                prefs.edit().putInt("vehicle_color", which).apply()
++                applyVehicleAppearance()
++                dialog.dismiss()
++            }.setNegativeButton(R.string.action_cancel, null)
++            .show()
++    }
++
++    private fun applyVehicleAppearance() {
++        val hero = findViewById<View>(R.id.heroCard)
++        val color =
++            when (getSharedPreferences("ui_appearance", MODE_PRIVATE).getInt("vehicle_color", 0)) {
++                1 -> 0xFF357DB2.toInt()
++                2 -> 0xFF397F72.toInt()
++                else -> null
++            }
++        if (color == null) {
++            hero.setBackgroundResource(R.drawable.bg_hero)
++            return
++        }
++        val surface = getColor(R.color.ui_card)
++        val end =
++            androidx.core.graphics.ColorUtils
++                .blendARGB(surface, color, .32f)
++        hero.background =
++            android.graphics.drawable
++                .GradientDrawable(
++                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
++                    intArrayOf(surface, end),
++                ).apply {
++                    cornerRadius = resources.getDimension(R.dimen.ui_radius_card)
++                    setStroke(
++                        resources.displayMetrics.density
++                            .roundToInt()
++                            .coerceAtLeast(1),
++                        getColor(R.color.ui_glass_edge),
++                    )
++                }
+     }
+ 
+     private fun setupGlassAppearance() {
+@@ -2037,36 +2229,6 @@ class MainActivity : AppCompatActivity() {
+         )
+     }
+ 
+-    private fun setTab(
+-        index: Int,
+-        animate: Boolean = true,
+-    ) {
+-        val pages = intArrayOf(R.id.mainScroll, R.id.settingsScroll, R.id.diagnosticsScroll)
+-        if (index !in pages.indices) return
+-        val changed = currentTab != index
+-        currentTab = index
+-        pages.forEachIndexed { i, id ->
+-            val page = findViewById<View>(id)
+-            page.animate().cancel()
+-            page.alpha = 1f
+-            page.translationY = 0f
+-            page.visibility = if (i == index) View.VISIBLE else View.GONE
+-        }
+-        findViewById<GlassDock>(R.id.glassDock).select(index, animate && changed)
+-        listOf(R.id.tabConnect, R.id.tabSettings, R.id.tabDiagnostics).forEachIndexed { i, id ->
+-            findViewById<View>(id).isSelected = i == index
+-        }
+-        // 横屏时英雄卡是 contentArea 里的固定层（见 applyContentLayout），只属于连接页
+-        findViewById<View>(R.id.heroCard).visibility = if (index == 0) View.VISIBLE else View.GONE
+-        // 用户可能刚从系统设置返回：进入诊断页时刷新授权状态。
+-        if (index == 2) updateNotificationAccessRow()
+-        if (animate && changed) {
+-            findViewById<View>(listOf(R.id.tabConnect, R.id.tabSettings, R.id.tabDiagnostics)[index])
+-                .performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+-            UiMotion.reveal(findViewById<View>(pages[index]))
+-        }
+-    }
+-
+     private fun setReadyExpanded(expanded: Boolean) {
+         UiMotion.expand(readyBody, readyChevron, expanded)
+     }
+@@ -2118,41 +2280,11 @@ class MainActivity : AppCompatActivity() {
+             )
+     }
+ 
+-    /** 设备营销名（ro.product.marketname），取不到时退回 Build.MODEL。 */
+-    private fun deviceName(): String =
+-        try {
+-            val sp = Class.forName("android.os.SystemProperties")
+-            val get = sp.getMethod("get", String::class.java)
+-            (get.invoke(null, "ro.product.marketname") as? String)
+-                ?.takeIf { it.isNotBlank() } ?: Build.MODEL
+-        } catch (_: Exception) {
+-            Build.MODEL
+-        }
+-
+-    private fun updateShizukuChip() {
+-        val ready =
+-            ShizukuGate
+-                .state(this) ==
+-                ShizukuGate.State.READY
+-        shizukuChip.text = getString(if (ready) R.string.main_shizuku_chip_online else R.string.ma_shizuku_chip_off)
+-        shizukuChip.compoundDrawables.getOrNull(0)?.let {
+-            DrawableCompat.setTint(
+-                it.mutate(),
+-                getColor(if (ready) R.color.m3_ok_dot else R.color.m3_amber),
+-            )
+-        }
+-        // 副标题与原型一致：设备名 · Shizuku 状态（点色随状态）
+-        deviceSubtitle.text = getString(if (ready) R.string.ma_subtitle_shizuku_ready else R.string.ma_subtitle_shizuku_off, deviceName())
+-        deviceSubtitle.compoundDrawables.getOrNull(0)?.let {
+-            DrawableCompat.setTint(
+-                it.mutate(),
+-                getColor(if (ready) R.color.m3_ok_dot else R.color.m3_amber),
+-            )
+-        }
++    private fun updateVehicleSubtitle() {
++        val label = TargetDevicePrefs.get(this)?.name ?: getString(R.string.cockpit_target_auto)
++        if (deviceSubtitle.text.toString() != label) deviceSubtitle.text = label
+     }
+ 
+-    // ==================== 通用 UI 工具 ====================
+-
+     private fun log(message: String) {
+         // 写入进程级缓冲（logcat + 文件 + 挂屏渲染均由 SessionController 统一处理）
+         SessionController.appendLog(message)
+@@ -2482,6 +2614,8 @@ class MainActivity : AppCompatActivity() {
+         super.onSaveInstanceState(outState)
+         outState.putLong(KEY_DISCLAIMER_DEADLINE, disclaimerDeadlineAt)
+         outState.putInt("glass.currentTab", currentTab)
++        outState.putBoolean("cockpit.wallpaperPickDark", wallpaperPickDark)
++        outState.putStringArrayList("cockpit.subpages", ArrayList(subpages.map { it.name }))
+     }
+ 
+     /**
+@@ -2524,6 +2658,7 @@ class MainActivity : AppCompatActivity() {
+         val gap = (12 * density).toInt()
+         val config = resources.configuration
+         val fixedHero = UiLayoutPolicy.useFixedHero(landscape, config.screenHeightDp, config.fontScale)
++        findViewById<View>(R.id.vehicleEmblem).visibility = if (config.screenHeightDp >= 520) View.VISIBLE else View.GONE
+         val padTop = ((if (fixedHero) 12 else 20) * density).toInt()
+         val padBottom = ((if (fixedHero) 12 else 16) * density).toInt()
+         hero.setPaddingRelative(hero.paddingStart, padTop, hero.paddingEnd, padBottom)
+diff --git a/app/src/main/java/com/mcarplay/app/SenderApp.kt b/app/src/main/java/com/mcarplay/app/SenderApp.kt
+index fe96bf71e3920aa7782ca7bffcd26f750bf2481a..a518ee3fbb1a40b80898ee7b0791ab4c164ed798 100644
+--- a/app/src/main/java/com/mcarplay/app/SenderApp.kt
++++ b/app/src/main/java/com/mcarplay/app/SenderApp.kt
+@@ -6,6 +6,7 @@ import com.mcarplay.app.compat.ReceiverDetectionRuntime
+ import com.mcarplay.app.diagnostics.ConnectionDiagnostics
+ import com.mcarplay.app.i18n.AppLanguage
+ import com.mcarplay.app.service.WifiLowLatencyForce
++import com.mcarplay.app.settings.WallpaperPrefs
+ import com.mcarplay.app.util.DebugFileLog
+ 
+ /**
+@@ -17,6 +18,8 @@ import com.mcarplay.app.util.DebugFileLog
+ open class SenderApp : Application() {
+     override fun onCreate() {
+         super.onCreate()
++        com.mcarplay.app.settings.WallpaperPrefs
++            .load(this)
+         // 会话日志起点标记：日志文件跨进程累积（2MB 上限），导出默认只取本次启动
+         // 之后的部分。必须在这里写（Application 是进程最早入口），晚于任何业务日志
+         // 都会让它被算进「历史」。
+diff --git a/app/src/main/java/com/mcarplay/app/SessionController.kt b/app/src/main/java/com/mcarplay/app/SessionController.kt
+index c6ae9497955e5bf50c64981f8cc6c7aa5f6210cd..ed84ede507901bc080c5e5effbc1a4ed11447531 100644
+--- a/app/src/main/java/com/mcarplay/app/SessionController.kt
++++ b/app/src/main/java/com/mcarplay/app/SessionController.kt
+@@ -5264,6 +5264,7 @@ object SessionController {
+                                                         -1
+                                                     }
+                                                 },
++                                                projectionAppearance = com.mcarplay.app.settings.WallpaperPrefs::current,
+                                                 projectionSystemNight = {
+                                                     val mask = android.content.res.Configuration.UI_MODE_NIGHT_MASK
+                                                     when (
+diff --git a/app/src/main/java/com/mcarplay/app/bt/AutoConnectPrefs.kt b/app/src/main/java/com/mcarplay/app/bt/AutoConnectPrefs.kt
+index 874908f2c5390a9d73a92c26cff6b018d75c795f..c900f55b0b949f4b67cc56a495ebcab07964eb2a 100644
+--- a/app/src/main/java/com/mcarplay/app/bt/AutoConnectPrefs.kt
++++ b/app/src/main/java/com/mcarplay/app/bt/AutoConnectPrefs.kt
+@@ -11,6 +11,7 @@ import android.content.Context
+ object AutoConnectPrefs {
+     private const val PREFS = "settings"
+     private const val KEY = "auto_connect_on_bt"
++    private const val KEY_CARWITH = "auto_connect_on_carwith"
+     private const val STOP_ADDRESS = "auto_connect_stop_address"
+     private const val STOP_TIME = "auto_connect_stop_time"
+ 
+@@ -33,6 +34,19 @@ object AutoConnectPrefs {
+             .apply()
+     }
+ 
++    fun carWithEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CARWITH, false)
++
++    fun setCarWithEnabled(
++        context: Context,
++        enabled: Boolean,
++    ) {
++        context
++            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++            .edit()
++            .putBoolean(KEY_CARWITH, enabled)
++            .apply()
++    }
++
+     fun recordManualStop(context: Context) {
+         context
+             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+diff --git a/app/src/main/java/com/mcarplay/app/bt/CompanionWake.kt b/app/src/main/java/com/mcarplay/app/bt/CompanionWake.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..62ece2223e5f902e665d0e24beb86189a63680be
+--- /dev/null
++++ b/app/src/main/java/com/mcarplay/app/bt/CompanionWake.kt
+@@ -0,0 +1,82 @@
++package com.mcarplay.app.bt
++
++import android.companion.AssociationRequest
++import android.companion.BluetoothDeviceFilter
++import android.companion.CompanionDeviceManager
++import android.content.Context
++import android.content.IntentSender
++import android.content.pm.PackageManager
++import android.os.Build
++import android.os.Handler
++import android.os.Looper
++
++/** Authorizes Android background service starts for a user-selected, associated car. */
++internal class CompanionWake(
++    private val context: Context,
++) {
++    private val manager get() = context.getSystemService(CompanionDeviceManager::class.java)
++
++    val supported: Boolean get() = context.packageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)
++
++    @Suppress("DEPRECATION")
++    fun authorized(address: String): Boolean =
++        runCatching {
++            val deviceManager = manager ?: return false
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++                deviceManager.myAssociations.any { it.deviceMacAddress?.toString().equals(address, ignoreCase = true) }
++            } else {
++                deviceManager.associations.any { it.equals(address, ignoreCase = true) }
++            }
++        }.getOrDefault(false)
++
++    @Suppress("DEPRECATION")
++    fun authorize(
++        address: String,
++        onConfirmation: (IntentSender) -> Unit,
++        onChanged: () -> Unit,
++        onFailure: () -> Unit,
++    ) {
++        val deviceManager = manager
++        if (!supported || deviceManager == null) {
++            onFailure()
++            return
++        }
++        val callback =
++            object : CompanionDeviceManager.Callback() {
++                @Deprecated("Used by Android 12")
++                override fun onDeviceFound(chooserLauncher: IntentSender) = onConfirmation(chooserLauncher)
++
++                override fun onAssociationCreated(associationInfo: android.companion.AssociationInfo) = onChanged()
++
++                override fun onFailure(error: CharSequence?) = onFailure()
++            }
++
++        runCatching {
++            val filter = BluetoothDeviceFilter.Builder().setAddress(address).build()
++            val request =
++                AssociationRequest
++                    .Builder()
++                    .setSingleDevice(true)
++                    .addDeviceFilter(filter)
++                    .build()
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++                deviceManager.associate(request, context.mainExecutor, callback)
++            } else {
++                deviceManager.associate(request, callback, Handler(Looper.getMainLooper()))
++            }
++        }.onFailure { onFailure() }
++    }
++
++    @Suppress("DEPRECATION")
++    fun revoke(address: String): Boolean =
++        runCatching {
++            val deviceManager = manager ?: return false
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++                deviceManager.myAssociations
++                    .filter { it.deviceMacAddress?.toString().equals(address, ignoreCase = true) }
++                    .forEach { deviceManager.disassociate(it.id) }
++            } else {
++                deviceManager.associations.filter { it.equals(address, ignoreCase = true) }.forEach { deviceManager.disassociate(it) }
++            }
++        }.isSuccess
++}
+diff --git a/app/src/main/java/com/mcarplay/app/bt/QuickConnectPrefs.kt b/app/src/main/java/com/mcarplay/app/bt/QuickConnectPrefs.kt
+index 690c1cc1b39629ea389b51534cb6ed348b0d7379..384cc6181a0dbf3b79406ae2465b87c2025be2b8 100644
+--- a/app/src/main/java/com/mcarplay/app/bt/QuickConnectPrefs.kt
++++ b/app/src/main/java/com/mcarplay/app/bt/QuickConnectPrefs.kt
+@@ -12,6 +12,14 @@ object QuickConnectPrefs {
+         return if (preferences.contains(KEY_LAST_AUDIO)) preferences.getBoolean(KEY_LAST_AUDIO, false) else null
+     }
+ 
++    fun askNextTime(context: Context) {
++        context
++            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++            .edit()
++            .remove(KEY_LAST_AUDIO)
++            .apply()
++    }
++
+     fun remember(
+         context: Context,
+         enabled: Boolean,
+diff --git a/app/src/main/java/com/mcarplay/app/media/MediaListenerService.kt b/app/src/main/java/com/mcarplay/app/media/MediaListenerService.kt
+index 85db2ad221069ba99d1fe58f21723f435a2984fb..0978aa3c596914e80a2f49f173fb5c2c1d5b71c7 100644
+--- a/app/src/main/java/com/mcarplay/app/media/MediaListenerService.kt
++++ b/app/src/main/java/com/mcarplay/app/media/MediaListenerService.kt
+@@ -11,6 +11,7 @@ import android.os.Build
+ import android.service.notification.NotificationListenerService
+ import android.service.notification.StatusBarNotification
+ import android.telecom.TelecomManager
++import com.mcarplay.app.carlife.CarLifeLauncher
+ import com.mcarplay.app.carlife.CarWithNotificationProbe
+ import com.mcarplay.app.video.ProjectionArtworkBudget
+ import com.mcarplay.app.video.ProjectionArtworkGate
+@@ -35,6 +36,8 @@ import com.mcarplay.app.video.projectionNavigationNotices
+  */
+ class MediaListenerService : NotificationListenerService() {
+     companion object {
++        internal var onCarWithForegroundStarted: (() -> Unit)? = null
++
+         fun componentName(context: android.content.Context): ComponentName = ComponentName(context, MediaListenerService::class.java)
+     }
+ 
+@@ -116,7 +119,12 @@ class MediaListenerService : NotificationListenerService() {
+ 
+     override fun onNotificationPosted(notification: StatusBarNotification?) {
+         super.onNotificationPosted(notification)
++        val carWithStarting =
++            notification?.packageName == CarLifeLauncher.CARWITH_PACKAGE &&
++                notification.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0 &&
++                CarWithNotificationProbe.snapshot().activeForegroundNotifications == 0
+         CarWithNotificationProbe.onNotificationPosted(notification)
++        if (carWithStarting && connected) onCarWithForegroundStarted?.invoke()
+         if (notification?.notification?.category == Notification.CATEGORY_NAVIGATION) refreshNavigationNotices()
+         if (notification?.notification?.category == Notification.CATEGORY_CALL) refreshCallNotices()
+     }
+@@ -353,7 +361,7 @@ class MediaListenerService : NotificationListenerService() {
+                         meta?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                             ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST),
+                     playing = playing,
+-                    art = artFor(controller, meta, title),
++                    art = if (MediaSessionsState.projectArtwork) artFor(controller, meta, title) else null,
+                     pkg = controller.packageName,
+                     positionMs = state?.position ?: -1L,
+                     playbackSpeed = if (playing) (state?.playbackSpeed ?: 1f) else 0f,
+@@ -484,6 +492,9 @@ class MediaListenerService : NotificationListenerService() {
+ 
+ /** 全局「正在播放」状态（本进程内共享）。 */
+ object MediaSessionsState {
++    @Volatile
++    internal var projectArtwork = true
++
+     /** 日志出口（界面启动时接到主界面日志）。 */
+     @Volatile
+     var logSink: ((String) -> Unit)? = null
+diff --git a/app/src/main/java/com/mcarplay/app/service/CarPlayService.kt b/app/src/main/java/com/mcarplay/app/service/CarPlayService.kt
+index 962b7922a3b9a18afa19f5547b02edf2ab6142eb..053a64e86b429036588e84fe8aba5c9320ac96ad 100644
+--- a/app/src/main/java/com/mcarplay/app/service/CarPlayService.kt
++++ b/app/src/main/java/com/mcarplay/app/service/CarPlayService.kt
+@@ -262,6 +262,30 @@ class CarPlayService : Service() {
+     }
+ 
+     companion object {
++        internal fun requestCarWithAutoConnection(context: Context) {
++            if (!AutoConnectPrefs.carWithEnabled(context) ||
++                SessionController.isSessionRunning() ||
++                SessionController.sessionStarting.get()
++            ) {
++                return
++            }
++            val target = TargetDevicePrefs.get(context) ?: return
++            if (AutoConnectPrefs.isManualStopCoolingDown(context, target.address) ||
++                AutoReconnectGuard.block(context, target.address) != null
++            ) {
++                return
++            }
++            runCatching {
++                context.startForegroundService(
++                    Intent(context, CarPlayService::class.java)
++                        .setAction(ACTION_AUTO_START_SESSION)
++                        .putExtra(EXTRA_PEER_ADDRESS, target.address),
++                )
++            }.onFailure {
++                DebugFileLog.append(context, "AUTO: CarWith 自动车联启动被系统拒绝（${it.javaClass.simpleName}）")
++            }
++        }
++
+         private const val CHANNEL_ID = "carplay_connection"
+         private const val NOTIFICATION_ID = 1
+ 
+diff --git a/app/src/main/java/com/mcarplay/app/settings/DisplayPanelFragment.kt b/app/src/main/java/com/mcarplay/app/settings/DisplayPanelFragment.kt
+index ae2c7da00f1fe6df27855f80d33a2f78fcfb3eef..cec07f414bcdd1ee98682c4bc42ebd7a6099ad2b 100644
+--- a/app/src/main/java/com/mcarplay/app/settings/DisplayPanelFragment.kt
++++ b/app/src/main/java/com/mcarplay/app/settings/DisplayPanelFragment.kt
+@@ -310,6 +310,15 @@ class DisplayPanelFragment : SettingsPanelFragment() {
+             DisplayPrefs.callNotices(ctx),
+         ) { enabled -> DisplayPrefs.setCallNotices(ctx, enabled) }
+ 
++        bindToggle(
++            view.findViewById(R.id.btnAlbumArtOn),
++            view.findViewById(R.id.btnAlbumArtOff),
++            MediaPrefs.syncAlbumArt(ctx),
++        ) { enabled ->
++            MediaPrefs.setSyncAlbumArt(ctx, enabled)
++            hostToast(getString(if (enabled) R.string.lay_album_art_sync_on else R.string.lay_album_art_sync_off))
++        }
++
+         fun applyFps(fps: Int) {
+             DisplayPrefs.setFps(ctx, fps)
+             refreshFps(fps < 60)
+diff --git a/app/src/main/java/com/mcarplay/app/settings/MediaPrefs.kt b/app/src/main/java/com/mcarplay/app/settings/MediaPrefs.kt
+index c1815552f6fa53d226ad3e23636d715a360b2e00..724f6b7fada701066cf92c3357a7b745352fa8fb 100644
+--- a/app/src/main/java/com/mcarplay/app/settings/MediaPrefs.kt
++++ b/app/src/main/java/com/mcarplay/app/settings/MediaPrefs.kt
+@@ -1,6 +1,7 @@
+ package com.mcarplay.app.settings
+ 
+ import android.content.Context
++import com.mcarplay.app.media.MediaSessionsState
+ 
+ /**
+  * 「媒体」偏好：上车（CarWith 连接建立）时是否允许自动播放手机音乐。
+@@ -14,6 +15,8 @@ object MediaPrefs {
+ 
+     private const val PREFS_NAME = "settings"
+     private const val KEY_AUTO_PLAY_ON_CONNECT = "auto_play_on_connect"
++    private const val KEY_SYNC_ALBUM_ART = "sync_album_art"
++    const val SYNC_ALBUM_ART_DEFAULT = true
+ 
+     fun autoPlayOnConnect(context: Context): Boolean =
+         context
+@@ -30,4 +33,23 @@ object MediaPrefs {
+             .putBoolean(KEY_AUTO_PLAY_ON_CONNECT, enabled)
+             .apply()
+     }
++
++    /** Whether projected CarPlay dashboard may include the current media artwork. */
++    fun syncAlbumArt(context: Context): Boolean =
++        context
++            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
++            .getBoolean(KEY_SYNC_ALBUM_ART, SYNC_ALBUM_ART_DEFAULT)
++
++    fun setSyncAlbumArt(
++        context: Context,
++        enabled: Boolean,
++    ) {
++        context
++            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
++            .edit()
++            .putBoolean(KEY_SYNC_ALBUM_ART, enabled)
++            .apply()
++        com.mcarplay.app.media.MediaSessionsState.resyncHook
++            ?.invoke()
++    }
+ }
+diff --git a/app/src/main/java/com/mcarplay/app/settings/WallpaperPrefs.kt b/app/src/main/java/com/mcarplay/app/settings/WallpaperPrefs.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0692b3e5485a7aab02bb57e6e5d17fec0d2f006
+--- /dev/null
++++ b/app/src/main/java/com/mcarplay/app/settings/WallpaperPrefs.kt
+@@ -0,0 +1,126 @@
++package com.mcarplay.app.settings
++
++import android.content.Context
++import android.graphics.Bitmap
++import android.graphics.BitmapFactory
++import android.graphics.ImageDecoder
++import android.net.Uri
++import android.util.AtomicFile
++import com.mcarplay.app.video.ProjectionAppearance
++import java.io.File
++import java.util.concurrent.Executors
++
++/** Stores bounded, private copies so a wallpaper still works after restarting the app. */
++internal object WallpaperPrefs {
++    private const val PREFS = "projection_appearance"
++    private const val MAX_EDGE = 1280
++    private val io = Executors.newSingleThreadExecutor()
++
++    @Volatile private var appearance = ProjectionAppearance()
++
++    fun current(): ProjectionAppearance = appearance
++
++    @Synchronized
++    fun load(
++        context: Context,
++        onLoaded: () -> Unit = {},
++    ) {
++        val app = context.applicationContext
++        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++        appearance =
++            appearance.copy(
++                wallpaperVisible = prefs.getBoolean("shown", true),
++                mode =
++                    ProjectionAppearance.Mode.entries.firstOrNull { it.name == prefs.getString("mode", null) }
++                        ?: ProjectionAppearance.Mode.SYSTEM,
++            )
++        io.execute {
++            val light = BitmapFactory.decodeFile(file(app, false).path)
++            val dark = BitmapFactory.decodeFile(file(app, true).path)
++            updatePhotos(light, dark)
++            app.mainExecutor.execute(onLoaded)
++        }
++    }
++
++    @Synchronized
++    private fun updatePhotos(
++        light: Bitmap?,
++        dark: Bitmap?,
++    ) {
++        appearance = appearance.copy(lightPhoto = light, darkPhoto = dark)
++    }
++
++    @Synchronized
++    fun setVisible(
++        context: Context,
++        visible: Boolean,
++    ) {
++        context
++            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++            .edit()
++            .putBoolean("shown", visible)
++            .apply()
++        appearance = appearance.copy(wallpaperVisible = visible)
++    }
++
++    @Synchronized
++    fun setMode(
++        context: Context,
++        mode: ProjectionAppearance.Mode,
++    ) {
++        context
++            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++            .edit()
++            .putString("mode", mode.name)
++            .apply()
++        appearance = appearance.copy(mode = mode)
++    }
++
++    fun save(
++        context: Context,
++        dark: Boolean,
++        uri: Uri?,
++        finished: (Boolean) -> Unit,
++    ) {
++        val app = context.applicationContext
++        io.execute {
++            val success =
++                runCatching {
++                    val destination = AtomicFile(file(app, dark))
++                    val bitmap =
++                        uri?.let {
++                            ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, uri)) { decoder, info, _ ->
++                                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
++                                val size = info.size
++                                val scale = (MAX_EDGE.toFloat() / maxOf(size.width, size.height)).coerceAtMost(1f)
++                                decoder.setTargetSize(
++                                    (size.width * scale).toInt().coerceAtLeast(1),
++                                    (size.height * scale).toInt().coerceAtLeast(1),
++                                )
++                            }
++                        }
++                    if (bitmap == null) {
++                        destination.delete()
++                        check(!destination.baseFile.exists())
++                    } else {
++                        val stream = destination.startWrite()
++                        try {
++                            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
++                            destination.finishWrite(stream)
++                        } catch (failure: Exception) {
++                            destination.failWrite(stream)
++                            throw failure
++                        }
++                    }
++                    val before = current()
++                    if (dark) updatePhotos(before.lightPhoto, bitmap) else updatePhotos(bitmap, before.darkPhoto)
++                }.isSuccess
++            app.mainExecutor.execute { finished(success) }
++        }
++    }
++
++    private fun file(
++        context: Context,
++        dark: Boolean,
++    ): File = File(context.filesDir, if (dark) "projection-wallpaper-dark.png" else "projection-wallpaper-light.png")
++}
+diff --git a/app/src/main/java/com/mcarplay/app/ui/CockpitPages.kt b/app/src/main/java/com/mcarplay/app/ui/CockpitPages.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0fec48c1d3e6e24a1969435d33564b791b5706e
+--- /dev/null
++++ b/app/src/main/java/com/mcarplay/app/ui/CockpitPages.kt
+@@ -0,0 +1,731 @@
++package com.mcarplay.app.ui
++
++import android.content.Intent
++import android.content.res.ColorStateList
++import android.graphics.Canvas
++import android.graphics.Typeface
++import android.graphics.drawable.GradientDrawable
++import android.location.LocationManager
++import android.net.Uri
++import android.provider.Settings
++import android.view.Gravity
++import android.view.View
++import android.view.ViewGroup
++import android.view.ViewGroup.LayoutParams.MATCH_PARENT
++import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
++import android.view.inputmethod.InputMethodManager
++import android.widget.EditText
++import android.widget.ImageView
++import android.widget.LinearLayout
++import android.widget.TextView
++import androidx.appcompat.app.AlertDialog
++import androidx.appcompat.content.res.AppCompatResources
++import androidx.core.widget.doAfterTextChanged
++import com.mcarplay.app.MainActivity
++import com.mcarplay.app.R
++import com.mcarplay.app.SessionController
++import com.mcarplay.app.bt.AutoConnectPrefs
++import com.mcarplay.app.bt.CompanionWake
++import com.mcarplay.app.bt.QuickConnectPrefs
++import com.mcarplay.app.bt.TargetDevicePrefs
++import com.mcarplay.app.media.MediaSessionsState
++import com.mcarplay.app.media.NotificationAccess
++import com.mcarplay.app.service.BatteryExemption
++import com.mcarplay.app.settings.DisplayPrefs
++import com.mcarplay.app.settings.MediaPrefs
++import com.mcarplay.app.settings.WallpaperPrefs
++import com.mcarplay.app.ui.kit.SettingGroup
++import com.mcarplay.app.ui.kit.SettingRow
++import com.mcarplay.app.ui.kit.dp
++import com.mcarplay.app.video.ProjectionAppearance
++import com.mcarplay.app.video.projectionNavigationNotices
++
++internal class CockpitPages(
++    private val activity: MainActivity,
++    private val container: LinearLayout,
++    private val open: (Page) -> Unit,
++    private val back: () -> Unit,
++    private val companionAction: () -> Unit,
++    private val openCarWith: () -> Unit,
++    private val pickWallpaper: (Boolean) -> Unit,
++    private val message: (Int) -> Unit,
++) {
++    enum class Page(
++        val title: Int,
++    ) {
++        SETTINGS(R.string.main_tab_diagnostics),
++        DISPLAY(R.string.main_tab_settings),
++        CONNECTION(R.string.cockpit_connection),
++        SOUND(R.string.cockpit_sound),
++        NAVIGATION(R.string.cockpit_navigation),
++        QUALITY(R.string.cockpit_quality),
++        WIDGETS(R.string.cockpit_widgets),
++        TRIP(R.string.cockpit_trip),
++        PERMISSIONS(R.string.cockpit_permissions),
++        ADVANCED(R.string.cockpit_advanced),
++        DIAGNOSTICS(R.string.cockpit_diagnostics),
++    }
++
++    private val companion = CompanionWake(activity)
++    private val dynamicRows = ArrayList<() -> Unit>()
++    private var refreshVehicle = {}
++    private var showingNested = false
++    private var previewDark = false
++    private var query = ""
++
++    fun show(
++        page: Page,
++        nested: Boolean = showingNested,
++    ) {
++        showingNested = nested
++        dynamicRows.clear()
++        container.removeAllViews()
++        container.isFocusableInTouchMode = true
++        container.requestFocus()
++        heading(page.title, nested)
++        when (page) {
++            Page.SETTINGS -> settings()
++            Page.DISPLAY -> display()
++            Page.CONNECTION -> connection()
++            Page.SOUND -> sound()
++            Page.NAVIGATION -> navigation()
++            Page.QUALITY -> quality()
++            Page.WIDGETS -> widgets()
++            Page.TRIP -> trip()
++            Page.PERMISSIONS -> permissions()
++            Page.ADVANCED, Page.DIAGNOSTICS -> Unit
++        }
++        refresh()
++    }
++
++    fun hide() {
++        dynamicRows.clear()
++        container.removeAllViews()
++    }
++
++    fun refresh() {
++        dynamicRows.forEach { it() }
++        container.findViewWithTag<View>("wallpaperPreview")?.invalidate()
++        refreshVehicle()
++    }
++
++    fun buildVehicle(column: LinearLayout) {
++        val controls = LinearLayout(activity).apply { gravity = Gravity.TOP }
++        val actions =
++            listOf(
++                Triple(R.string.cockpit_connect, R.drawable.ic_power, R.id.ctaButton),
++                Triple(R.string.cockpit_receiver, R.drawable.ic_bluetooth, R.id.btnPickTarget),
++                Triple(R.string.cockpit_audio, R.drawable.ic_speaker, 0),
++                Triple(R.string.cockpit_maps, R.drawable.ic_navigation, 0),
++            )
++        actions.forEach { (title, icon, id) ->
++            val control =
++                LinearLayout(activity).apply {
++                    orientation = LinearLayout.VERTICAL
++                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
++                    minimumHeight = activity.dp(76)
++                    setPaddingRelative(activity.dp(2), activity.dp(5), activity.dp(2), activity.dp(5))
++                    foreground = AppCompatResources.getDrawable(activity, R.drawable.bg_ripple_circle)
++                    isFocusable = true
++                    contentDescription = text(title)
++                    val emblem =
++                        ImageView(activity).apply {
++                            setImageResource(icon)
++                            setPadding(activity.dp(12), activity.dp(12), activity.dp(12), activity.dp(12))
++                            imageTintList = ColorStateList.valueOf(activity.getColor(R.color.ui_accent_text))
++                            setBackgroundResource(R.drawable.bg_icon_tile)
++                        }
++                    addView(emblem, LinearLayout.LayoutParams(activity.dp(48), activity.dp(48)))
++                    addView(
++                        label(text(title), 12f).apply { gravity = Gravity.CENTER },
++                        LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
++                    )
++                    setOnClickListener {
++                        when (title) {
++                            R.string.cockpit_audio -> open(Page.SOUND)
++                            R.string.cockpit_maps -> open(Page.NAVIGATION)
++                            else -> click(id)
++                        }
++                    }
++                }
++            controls.addView(control, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
++        }
++
++        val wallpaper = action(R.string.cockpit_wallpaper) { open(Page.DISPLAY) }
++        val quality = action(R.string.cockpit_quality) { open(Page.QUALITY) }
++        val target = action(R.string.cockpit_target, icon = R.drawable.ic_bluetooth) { click(R.id.btnPickTarget) }
++        val trip = action(R.string.cockpit_trip, icon = R.drawable.ic_navigation) { open(Page.TRIP) }
++        val groups =
++            LinearLayout(activity).apply {
++                orientation = LinearLayout.VERTICAL
++                addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++                val highlights =
++                    LinearLayout(activity).apply {
++                        addView(
++                            SettingGroup(activity).addRow(wallpaper),
++                            LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { marginEnd = activity.dp(6) },
++                        )
++                        addView(
++                            SettingGroup(activity).addRow(quality),
++                            LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { marginStart = activity.dp(6) },
++                        )
++                        wallpaper.minimumHeight = activity.dp(92)
++                        quality.minimumHeight = activity.dp(92)
++                    }
++                addView(highlights, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = activity.dp(10) })
++                addView(
++                    SettingGroup(activity).addRow(target).addRow(trip),
++                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
++                        topMargin = activity.dp(12)
++                        bottomMargin = activity.dp(14)
++                    },
++                )
++            }
++        column.addView(groups, 0, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++        refreshVehicle = {
++            wallpaper.setSummary(wallpaperSummary())
++            quality.setSummary(qualitySummary())
++            target.setSummary(targetSummary())
++        }
++    }
++
++    private fun settings() {
++        val search =
++            EditText(activity).apply {
++                hint = text(R.string.cockpit_search)
++                setSingleLine(true)
++                textSize = 16f
++                minimumHeight = activity.dp(52)
++                setPaddingRelative(activity.dp(16), 0, activity.dp(16), 0)
++                setTextColor(activity.getColor(R.color.ui_text))
++                setHintTextColor(activity.getColor(R.color.ui_text_secondary))
++                setBackgroundResource(R.drawable.ui_bg_field)
++                inputType = android.text.InputType.TYPE_CLASS_TEXT
++                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
++                setText(query)
++            }
++        container.addView(search, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++        val body = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
++        container.addView(body, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++
++        val target =
++            action(R.string.cockpit_target, icon = R.drawable.ic_bluetooth) {
++                hideKeyboard()
++                click(R.id.btnPickTarget)
++            }
++        val sound = pageLink(Page.SOUND, R.drawable.ic_speaker)
++        val quality = pageLink(Page.QUALITY, R.drawable.ic_display)
++        val wallpaper = pageLink(Page.DISPLAY, R.drawable.ic_moon, R.string.cockpit_wallpaper)
++        val widgets = pageLink(Page.WIDGETS, R.drawable.ic_menu_grid)
++        val groups =
++            listOf(
++                R.string.cockpit_vehicle_services to
++                    listOf(
++                        entry(target, R.string.cockpit_target, R.string.cockpit_vehicle_profile),
++                        entry(
++                            pageLink(Page.CONNECTION, R.drawable.ic_bluetooth),
++                            Page.CONNECTION.title,
++                            R.string.cockpit_bt_wake,
++                            R.string.cockpit_companion,
++                            R.string.cockpit_carwith_auto,
++                            R.string.cockpit_call_notice,
++                        ),
++                        entry(sound, Page.SOUND.title, R.string.cockpit_audio_mode, R.string.lay_album_art_sync, R.string.cockpit_music),
++                    ),
++                R.string.cockpit_dashboard to
++                    listOf(
++                        entry(
++                            pageLink(Page.NAVIGATION, R.drawable.ic_navigation),
++                            Page.NAVIGATION.title,
++                            R.string.cockpit_open_amap,
++                            R.string.cockpit_location_settings,
++                        ),
++                        entry(quality, Page.QUALITY.title, R.string.cockpit_fps, R.string.cockpit_scale),
++                        entry(wallpaper, R.string.cockpit_wallpaper, R.string.cockpit_wallpaper_pick),
++                        entry(widgets, Page.WIDGETS.title, R.string.cockpit_widgets_enable),
++                    ),
++                R.string.cockpit_support to
++                    listOf(
++                        entry(
++                            pageLink(Page.PERMISSIONS, R.drawable.ic_shizuku_shield),
++                            Page.PERMISSIONS.title,
++                            R.string.cockpit_notifications,
++                            R.string.cockpit_battery,
++                        ),
++                        entry(pageLink(Page.DIAGNOSTICS, R.drawable.ic_terminal), Page.DIAGNOSTICS.title),
++                        entry(
++                            action(R.string.cockpit_check_updates, icon = R.drawable.ic_refresh) { click(R.id.btnCheckUpdates) },
++                            R.string.cockpit_check_updates,
++                        ),
++                        entry(pageLink(Page.ADVANCED, R.drawable.ic_tab_settings), Page.ADVANCED.title, R.string.language_title),
++                    ),
++            )
++
++        fun filter() {
++            groups.forEach { (_, entries) ->
++                entries.forEach { (row, _) -> (row.parent as? ViewGroup)?.removeView(row) }
++            }
++            body.removeAllViews()
++            val terms = query.trim().split(Regex("\\s+")).filter(String::isNotBlank)
++            groups.forEach { (title, entries) ->
++                val matches =
++                    entries.filter { (_, keywords) ->
++                        terms.all { term -> keywords.any { it.contains(term, ignoreCase = true) } }
++                    }
++                if (matches.isNotEmpty()) section(title, *matches.map { it.first }.toTypedArray(), parent = body)
++            }
++            if (body.childCount == 0) body.addView(label(text(R.string.cockpit_no_results), 15f, secondary = true))
++        }
++
++        search.doAfterTextChanged {
++            query = it.toString()
++            filter()
++        }
++        search.setOnEditorActionListener { _, _, _ ->
++            hideKeyboard()
++            true
++        }
++        filter()
++        dynamicRows += {
++            target.setSummary(targetSummary())
++            sound.setSummary(text(audioMode()))
++            quality.setSummary(qualitySummary())
++            wallpaper.setSummary(wallpaperSummary())
++            widgets.setSummary(text(widgetState()))
++        }
++    }
++
++    private fun entry(
++        row: SettingRow,
++        vararg keywords: Int,
++    ): Pair<SettingRow, List<String>> = row to keywords.map(::text)
++
++    private fun connection() {
++        val association = action(R.string.cockpit_companion) { companionAction() }
++        section(
++            R.string.cockpit_auto_connect,
++            toggle(R.string.cockpit_bt_wake, R.string.cockpit_bt_wake_desc, AutoConnectPrefs.enabled(activity)) {
++                AutoConnectPrefs.setEnabled(activity, it)
++            },
++            association,
++            toggle(R.string.cockpit_carwith_auto, R.string.cockpit_carwith_auto_desc, AutoConnectPrefs.carWithEnabled(activity)) {
++                AutoConnectPrefs.setCarWithEnabled(activity, it)
++            },
++            action(R.string.cockpit_open_carwith, R.string.cockpit_open_carwith_desc, action = openCarWith),
++        )
++        section(
++            R.string.cockpit_bluetooth_calls,
++            action(R.string.cockpit_bluetooth_settings) { launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
++            toggle(R.string.cockpit_call_notice, R.string.cockpit_call_notice_desc, DisplayPrefs.callNotices(activity)) {
++                DisplayPrefs.setCallNotices(activity, it)
++            },
++        )
++        dynamicRows += {
++            val target = TargetDevicePrefs.get(activity)
++            association.setSummary(
++                when {
++                    !companion.supported -> text(R.string.cockpit_companion_unavailable)
++                    target == null -> text(R.string.cockpit_companion_select)
++                    companion.authorized(target.address) -> activity.getString(R.string.cockpit_companion_allowed, target.name)
++                    else -> text(R.string.cockpit_companion_explain)
++                },
++            )
++        }
++    }
++
++    private fun sound() {
++        val mode =
++            action(R.string.cockpit_audio_mode) {
++                val choices = listOf(R.string.cockpit_audio_choose, R.string.cockpit_audio_projection, R.string.cockpit_audio_video_only)
++                choose(R.string.cockpit_audio_mode, choices.map(::text), choices.indexOf(audioMode())) { index ->
++                    when (index) {
++                        0 -> QuickConnectPrefs.askNextTime(activity)
++                        else -> QuickConnectPrefs.remember(activity, index == 1)
++                    }
++                    refresh()
++                }
++            }
++        val state = status(R.string.cockpit_audio_state)
++        section(R.string.cockpit_audio_output, mode, state)
++        section(
++            R.string.cockpit_music,
++            toggle(R.string.lay_album_art_sync, R.string.cockpit_album_desc, MediaPrefs.syncAlbumArt(activity)) {
++                MediaPrefs.setSyncAlbumArt(activity, it)
++            },
++            action(R.string.cockpit_notifications) { click(R.id.btnNotificationAccess) },
++        )
++        dynamicRows += {
++            mode.setSummary(text(audioMode()))
++            state.setSummary(text(audioStatus()))
++        }
++    }
++
++    private fun navigation() {
++        val state = status(R.string.cockpit_navigation_status)
++        section(
++            R.string.cockpit_navigation_sync,
++            state,
++            toggle(R.string.cockpit_navigation_card, R.string.cockpit_navigation_card_desc, DisplayPrefs.navigationNotices(activity)) {
++                DisplayPrefs.setNavigationNotices(activity, it)
++                refresh()
++            },
++            action(R.string.cockpit_open_amap) {
++                val intent = activity.packageManager.getLaunchIntentForPackage("com.autonavi.minimap")
++                if (intent == null || !launch(intent)) message(R.string.cockpit_amap_missing)
++            },
++        )
++        val location =
++            action(R.string.cockpit_location_settings, R.string.cockpit_location_settings_desc) {
++                launch(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
++            }
++        section(R.string.cockpit_location, location)
++        dynamicRows += {
++            state.setSummary(text(navigationStatus()))
++            val enabled = activity.getSystemService(LocationManager::class.java)?.isLocationEnabled == true
++            location.setValue(text(if (enabled) R.string.cockpit_location_on else R.string.cockpit_location_off))
++        }
++    }
++
++    private fun quality() {
++        val fps =
++            action(R.string.cockpit_fps) {
++                val options = listOf(30, 60)
++                choose(R.string.cockpit_fps, options.map(::fpsLabel), options.indexOf(DisplayPrefs.fps(activity))) {
++                    DisplayPrefs.setFps(activity, options[it])
++                    refresh()
++                }
++            }
++        val scale =
++            action(R.string.cockpit_scale) {
++                val options = (DisplayPrefs.SCALE_MIN..DisplayPrefs.SCALE_MAX step DisplayPrefs.SCALE_STEP).toList()
++                choose(R.string.cockpit_scale, options.map(::scaleLabel), options.indexOf(DisplayPrefs.scalePercent(activity))) {
++                    DisplayPrefs.setScalePercent(activity, options[it])
++                    refresh()
++                }
++            }
++        section(R.string.cockpit_quality, fps, scale)
++        note(R.string.cockpit_applies_next)
++        dynamicRows += {
++            fps.setValue(fpsLabel(DisplayPrefs.fps(activity)))
++            scale.setValue(scaleLabel(DisplayPrefs.scalePercent(activity)))
++        }
++    }
++
++    private fun display() {
++        val mode =
++            action(R.string.cockpit_wallpaper_mode) {
++                val options = ProjectionAppearance.Mode.entries
++                choose(R.string.cockpit_wallpaper_mode, options.map { text(wallpaperMode(it)) }, WallpaperPrefs.current().mode.ordinal) {
++                    val selected = options[it]
++                    WallpaperPrefs.setMode(activity, selected)
++                    if (selected != ProjectionAppearance.Mode.SYSTEM) previewDark = selected == ProjectionAppearance.Mode.DARK
++                    show(Page.DISPLAY)
++                }
++            }
++        section(
++            R.string.cockpit_display_background,
++            mode,
++            toggle(R.string.cockpit_wallpaper_show, R.string.cockpit_wallpaper_show_desc, WallpaperPrefs.current().wallpaperVisible) {
++                WallpaperPrefs.setVisible(activity, it)
++                refresh()
++            },
++            pageLink(Page.QUALITY, R.drawable.ic_display),
++            pageLink(Page.WIDGETS, R.drawable.ic_menu_grid),
++        )
++
++        val preview =
++            object : View(activity) {
++                override fun onDraw(canvas: Canvas) {
++                    super.onDraw(canvas)
++                    WallpaperPrefs.current().draw(canvas, width, height, previewDark)
++                }
++            }.apply {
++                background = GradientDrawable().apply { cornerRadius = activity.dp(14).toFloat() }
++                clipToOutline = true
++                contentDescription = text(R.string.cockpit_wallpaper_preview)
++                tag = "wallpaperPreview"
++            }
++        val segment =
++            LinearLayout(activity).apply {
++                setBackgroundResource(R.drawable.bg_segment)
++                setPadding(activity.dp(3), activity.dp(3), activity.dp(3), activity.dp(3))
++            }
++        listOf(R.string.cockpit_wallpaper_light, R.string.cockpit_wallpaper_dark).forEachIndexed { index, title ->
++            val dark = index == 1
++            val option =
++                label(text(title), 14f).apply {
++                    isSelected = dark == previewDark
++                    setBackgroundResource(if (isSelected) R.drawable.bg_segment_sel else android.R.color.transparent)
++                    minimumHeight = activity.dp(48)
++                    gravity = Gravity.CENTER
++                    setPaddingRelative(activity.dp(6), activity.dp(5), activity.dp(6), activity.dp(5))
++                    isFocusable = true
++                    setOnClickListener {
++                        previewDark = dark
++                        show(Page.DISPLAY)
++                    }
++                }
++            segment.addView(option, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
++        }
++        val photoState = status(if (previewDark) R.string.cockpit_wallpaper_dark else R.string.cockpit_wallpaper_light)
++        val card = section(R.string.cockpit_wallpaper_preview)
++        card.addView(
++            segment,
++            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
++                setMargins(activity.dp(12), activity.dp(12), activity.dp(12), activity.dp(8))
++            },
++        )
++        card.addView(
++            preview,
++            LinearLayout.LayoutParams(MATCH_PARENT, activity.dp(117)).apply {
++                setMargins(activity.dp(12), activity.dp(4), activity.dp(12), activity.dp(8))
++            },
++        )
++        card.addRow(photoState)
++        card.addRow(action(R.string.cockpit_wallpaper_pick) { pickWallpaper(previewDark) })
++        val reset =
++            action(R.string.cockpit_wallpaper_reset) {
++                WallpaperPrefs.save(activity, previewDark, null) { success ->
++                    if (!activity.isDestroyed) {
++                        if (success) refresh() else message(R.string.cockpit_wallpaper_failed)
++                    }
++                }
++            }
++        card.addRow(reset)
++
++        dynamicRows += {
++            mode.setSummary(wallpaperSummary())
++            val appearance = WallpaperPrefs.current()
++            val custom = (if (previewDark) appearance.darkPhoto else appearance.lightPhoto) != null
++            photoState.setSummary(text(if (custom) R.string.cockpit_wallpaper_custom else R.string.cockpit_wallpaper_builtin))
++            reset.visibility = if (custom) View.VISIBLE else View.GONE
++        }
++    }
++
++    private fun widgets() {
++        section(
++            R.string.cockpit_widgets,
++            toggle(R.string.cockpit_widgets_enable, R.string.cockpit_widgets_desc, DisplayPrefs.projectedDashboard(activity)) {
++                DisplayPrefs.setProjectedDashboard(activity, it)
++                refresh()
++            },
++        )
++    }
++
++    private fun trip() {
++        val music = status(R.string.cockpit_playing)
++        val navigation = action(R.string.cockpit_navigation_status) { open(Page.NAVIGATION) }
++        section(R.string.cockpit_trip, music, navigation)
++        dynamicRows += {
++            val playing = MediaSessionsState.nowPlaying
++            music.setSummary(
++                listOfNotNull(playing?.title, playing?.artist).joinToString(" · ").ifBlank { text(R.string.cockpit_music_idle) },
++            )
++            navigation.setSummary(text(navigationStatus()))
++        }
++    }
++
++    private fun permissions() {
++        val notifications = action(R.string.cockpit_notifications) { click(R.id.btnNotificationAccess) }
++        val battery =
++            action(R.string.cockpit_battery) {
++                if (!BatteryExemption.openSettings(activity)) launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri()))
++            }
++        section(
++            R.string.cockpit_permissions,
++            action(R.string.cockpit_app_permissions) { launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())) },
++            notifications,
++            battery,
++            action(R.string.cockpit_companion) { open(Page.CONNECTION) },
++        )
++        dynamicRows += {
++            notifications.setSummary(text(permissionState(NotificationAccess.isGrantedInSettings(activity))))
++            battery.setSummary(text(permissionState(BatteryExemption.isExempt(activity) == true)))
++        }
++    }
++
++    private fun section(
++        title: Int,
++        vararg rows: SettingRow,
++        parent: LinearLayout = container,
++    ): SettingGroup {
++        parent.addView(
++            label(text(title), 13f, secondary = true).apply {
++                setPaddingRelative(activity.dp(6), activity.dp(19), activity.dp(6), activity.dp(7))
++                isAccessibilityHeading = true
++            },
++            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
++        )
++        return SettingGroup(activity).also { group ->
++            rows.forEach(group::addRow)
++            parent.addView(group, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++        }
++    }
++
++    private fun heading(
++        title: Int,
++        nested: Boolean,
++    ) {
++        val bar =
++            LinearLayout(activity).apply {
++                gravity = Gravity.CENTER_VERTICAL
++                setPadding(0, activity.dp(8), 0, activity.dp(16))
++            }
++        if (nested) {
++            val button =
++                ImageView(activity).apply {
++                    setImageResource(R.drawable.ic_chev_left)
++                    imageTintList = ColorStateList.valueOf(activity.getColor(R.color.ui_accent_text))
++                    setPadding(activity.dp(12), activity.dp(12), activity.dp(12), activity.dp(12))
++                    contentDescription = text(R.string.cockpit_back)
++                    isFocusable = true
++                    foreground = AppCompatResources.getDrawable(activity, R.drawable.bg_ripple_circle)
++                    setOnClickListener { back() }
++                }
++            bar.addView(button, LinearLayout.LayoutParams(activity.dp(48), activity.dp(48)))
++        }
++        val heading =
++            label(text(title), if (nested) 24f else 34f).apply {
++                typeface = Typeface.create("sans-serif", Typeface.BOLD)
++                letterSpacing = -0.02f
++                isAccessibilityHeading = true
++            }
++        bar.addView(heading, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
++        container.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++    }
++
++    private fun pageLink(
++        page: Page,
++        icon: Int,
++        title: Int = page.title,
++    ): SettingRow =
++        action(title, icon = icon) {
++            hideKeyboard()
++            open(page)
++        }
++
++    private fun action(
++        title: Int,
++        description: Int? = null,
++        icon: Int? = null,
++        action: () -> Unit,
++    ): SettingRow =
++        SettingRow(activity).setTitle(text(title)).setSummary(description?.let(::text)).showChevron().onClick(action).apply {
++            if (icon != null) setIcon(icon)
++        }
++
++    private fun toggle(
++        title: Int,
++        description: Int,
++        checked: Boolean,
++        onChange: (Boolean) -> Unit,
++    ): SettingRow = SettingRow(activity).setTitle(text(title)).setSummary(text(description)).asSwitch(checked, onChange)
++
++    private fun status(title: Int): SettingRow = SettingRow(activity).setTitle(text(title)).asStatus()
++
++    private fun note(text: Int) {
++        container.addView(
++            label(text(text), 13f, secondary = true).apply {
++                setPaddingRelative(activity.dp(6), activity.dp(10), activity.dp(6), 0)
++            },
++        )
++    }
++
++    private fun label(
++        content: String,
++        size: Float,
++        secondary: Boolean = false,
++    ): TextView =
++        TextView(activity).apply {
++            text = content
++            textSize = size
++            setTextColor(activity.getColor(if (secondary) R.color.ui_text_secondary else R.color.ui_text))
++        }
++
++    private fun choose(
++        title: Int,
++        options: List<String>,
++        selected: Int,
++        onChosen: (Int) -> Unit,
++    ) {
++        AlertDialog
++            .Builder(activity)
++            .setTitle(title)
++            .setSingleChoiceItems(options.toTypedArray(), selected) { dialog, which ->
++                dialog.dismiss()
++                onChosen(which)
++            }.setNegativeButton(R.string.action_cancel, null)
++            .show()
++    }
++
++    private fun targetSummary(): String {
++        val target = TargetDevicePrefs.get(activity) ?: return text(R.string.cockpit_target_auto)
++        val state =
++            when {
++                SessionController.videoSender?.isRunning == true -> R.string.cockpit_vehicle_connected
++                SessionController.sessionStarting.get() -> R.string.cockpit_vehicle_connecting
++                else -> R.string.cockpit_vehicle_waiting
++            }
++        return activity.getString(R.string.cockpit_target_state, target.name, text(state))
++    }
++
++    private fun audioMode(): Int =
++        when (QuickConnectPrefs.lastAudioEnabled(activity)) {
++            true -> R.string.cockpit_audio_projection
++            false -> R.string.cockpit_audio_video_only
++            null -> R.string.cockpit_audio_choose
++        }
++
++    private fun audioStatus(): Int =
++        when {
++            SessionController.audioSender?.isRunning == true -> R.string.cockpit_audio_streaming
++            SessionController.videoSender?.isRunning != true -> R.string.cockpit_audio_disconnected
++            SessionController.audioEnabledForSession -> R.string.cockpit_audio_inactive
++            else -> R.string.cockpit_audio_video_only
++        }
++
++    private fun navigationStatus(): Int =
++        if (projectionNavigationNotices.hasNotice()) R.string.cockpit_navigation_active else R.string.cockpit_navigation_waiting
++
++    private fun widgetState(): Int =
++        if (DisplayPrefs.projectedDashboard(activity)) R.string.cockpit_widgets_on else R.string.cockpit_widgets_off
++
++    private fun permissionState(allowed: Boolean): Int = if (allowed) R.string.cockpit_enabled else R.string.cockpit_not_enabled
++
++    private fun qualitySummary(): String =
++        activity.getString(R.string.cockpit_quality_summary, DisplayPrefs.fps(activity), DisplayPrefs.scalePercent(activity))
++
++    private fun fpsLabel(fps: Int): String = activity.getString(R.string.cockpit_fps_value, fps)
++
++    private fun scaleLabel(scale: Int): String = activity.getString(R.string.cockpit_scale_value, scale)
++
++    private fun wallpaperSummary(): String =
++        text(
++            if (WallpaperPrefs.current().wallpaperVisible) {
++                wallpaperMode(WallpaperPrefs.current().mode)
++            } else {
++                R.string.cockpit_widgets_off
++            },
++        )
++
++    private fun wallpaperMode(mode: ProjectionAppearance.Mode): Int =
++        when (mode) {
++            ProjectionAppearance.Mode.SYSTEM -> R.string.cockpit_wallpaper_system
++            ProjectionAppearance.Mode.LIGHT -> R.string.cockpit_wallpaper_fixed_light
++            ProjectionAppearance.Mode.DARK -> R.string.cockpit_wallpaper_fixed_dark
++        }
++
++    private fun packageUri(): Uri = Uri.fromParts("package", activity.packageName, null)
++
++    private fun launch(intent: Intent): Boolean = runCatching { activity.startActivity(intent) }.isSuccess
++
++    private fun hideKeyboard() {
++        activity.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(container.windowToken, 0)
++    }
++
++    private fun click(id: Int) {
++        activity.findViewById<View>(id).performClick()
++    }
++
++    private fun text(resource: Int): String = activity.getString(resource)
++}
+diff --git a/app/src/main/java/com/mcarplay/app/ui/kit/SettingRow.kt b/app/src/main/java/com/mcarplay/app/ui/kit/SettingRow.kt
+index 8ea495f8272372ed334f2e6110d8c0b3bf10835c..34f5d167a3abfd3c830d887312d760802b43313d 100644
+--- a/app/src/main/java/com/mcarplay/app/ui/kit/SettingRow.kt
++++ b/app/src/main/java/com/mcarplay/app/ui/kit/SettingRow.kt
+@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
+ import android.graphics.Color
+ import android.graphics.drawable.ColorDrawable
+ import android.graphics.drawable.RippleDrawable
++import android.text.TextUtils
+ import android.util.AttributeSet
+ import android.view.Gravity
+ import android.view.ViewGroup
+@@ -24,6 +25,7 @@ class SettingRow
+         context: Context,
+         attrs: AttributeSet? = null,
+     ) : LinearLayout(context, attrs) {
++        private val icon = ImageView(context)
+         private val titleView = TextView(context, null, 0, R.style.TextAppearance_Ui_Body)
+         private val summaryView = TextView(context, null, 0, R.style.TextAppearance_Ui_Caption)
+         private val valueView = TextView(context, null, 0, R.style.TextAppearance_Ui_Label)
+@@ -46,6 +48,11 @@ class SettingRow
+                     ColorDrawable(Color.WHITE),
+                 )
+ 
++            icon.imageTintList = ColorStateList.valueOf(context.getColor(R.color.ui_accent_text))
++            icon.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
++            icon.visibility = GONE
++            addView(icon, LayoutParams(context.dp(22), context.dp(22)).apply { marginEnd = context.dp(14) })
++
+             summaryView.visibility = GONE
+             val texts = LinearLayout(context).apply { orientation = VERTICAL }
+             texts.addView(titleView, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+@@ -70,6 +77,7 @@ class SettingRow
+             toggle.visibility = GONE
+             toggle.thumbDrawable = context.getDrawable(R.drawable.ui_sw_thumb)
+             toggle.trackDrawable = context.getDrawable(R.drawable.ui_sw_track)
++            toggle.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+             toggle.isClickable = false
+             toggle.isFocusable = false
+             addView(
+@@ -78,18 +86,41 @@ class SettingRow
+             )
+         }
+ 
++        fun setIcon(resource: Int): SettingRow =
++            apply {
++                icon.setImageResource(resource)
++                icon.visibility = VISIBLE
++            }
++
++        fun asStatus(): SettingRow =
++            apply {
++                isClickable = false
++                isFocusable = false
++                foreground = null
++            }
++
++        override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
++            super.onInitializeAccessibilityNodeInfo(info)
++            if (toggle.visibility == VISIBLE) {
++                info.className = android.widget.Switch::class.java.name
++                info.text = listOf(titleView.text, summaryView.text).filter { it.isNotBlank() }.joinToString(". ")
++                info.isCheckable = true
++                info.isChecked = toggle.isChecked
++            }
++        }
++
+         fun setTitle(text: CharSequence): SettingRow = apply { titleView.text = text }
+ 
+         fun setSummary(text: CharSequence?): SettingRow =
+             apply {
+-                summaryView.text = text
++                if (!TextUtils.equals(summaryView.text, text)) summaryView.text = text
+                 summaryView.visibility = if (text.isNullOrEmpty()) GONE else VISIBLE
+             }
+ 
+         /** 右侧的当前值（如「跟随系统」）。 */
+         fun setValue(text: CharSequence?): SettingRow =
+             apply {
+-                valueView.text = text
++                if (!TextUtils.equals(valueView.text, text)) valueView.text = text
+                 valueView.visibility = if (text.isNullOrEmpty()) GONE else VISIBLE
+             }
+ 
+diff --git a/app/src/main/java/com/mcarplay/app/video/CarWithTranscoder.kt b/app/src/main/java/com/mcarplay/app/video/CarWithTranscoder.kt
+index 4b06904ef9afafb136dd8d7e2f7845656b6cc461..00eab85ab0e20408356ea9a30406917579a61d32 100644
+--- a/app/src/main/java/com/mcarplay/app/video/CarWithTranscoder.kt
++++ b/app/src/main/java/com/mcarplay/app/video/CarWithTranscoder.kt
+@@ -44,6 +44,7 @@ internal class CarWithTranscoder(
+     private val runtimeFps: () -> Int = { outputFps },
+     private val projectionPhoneStatus: () -> ProjectionPhoneStatus = { ProjectionPhoneStatus(null, null) },
+     private val projectionSystemNight: () -> Boolean? = { null },
++    private val projectionAppearance: () -> ProjectionAppearance = { ProjectionAppearance() },
+     private val onRenderDuration: (Long) -> Unit = {},
+     private val allowIdleDashboard: () -> Boolean = { true },
+     /** 向 CarWith 要关键帧（解码输入断流后用；转码线程上调用，已限流）。 */
+@@ -540,7 +541,7 @@ internal class CarWithTranscoder(
+         check(EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)) { "eglMakeCurrent" }
+ 
+         dashboardLayout?.takeUnless { it.fullContent }?.let { layout ->
+-            dashboard = ProjectedDashboardRenderer(layout, projectionPhoneStatus, runtimeFps, projectionSystemNight)
++            dashboard = ProjectedDashboardRenderer(layout, projectionPhoneStatus, runtimeFps, projectionSystemNight, projectionAppearance)
+             dashboard?.start()
+         }
+         program = buildProgram()
+diff --git a/app/src/main/java/com/mcarplay/app/video/ProjectedDashboardRenderer.kt b/app/src/main/java/com/mcarplay/app/video/ProjectedDashboardRenderer.kt
+index 0ff4914459bea99cbbe6ee23bf7acaab02217085..95c415998cddb1707a7e12b1dad26fa70434e110 100644
+--- a/app/src/main/java/com/mcarplay/app/video/ProjectedDashboardRenderer.kt
++++ b/app/src/main/java/com/mcarplay/app/video/ProjectedDashboardRenderer.kt
+@@ -5,7 +5,6 @@ import android.graphics.Canvas
+ import android.graphics.Color
+ import android.graphics.LinearGradient
+ import android.graphics.Paint
+-import android.graphics.RadialGradient
+ import android.graphics.RectF
+ import android.graphics.Shader
+ import android.graphics.Typeface
+@@ -27,6 +26,7 @@ internal class ProjectedDashboardRenderer(
+     private val readPhone: () -> ProjectionPhoneStatus = { ProjectionPhoneStatus(null, null) },
+     private val runtimeFps: () -> Int = { 0 },
+     private val systemNight: () -> Boolean? = { null },
++    private val appearanceSource: () -> ProjectionAppearance = { ProjectionAppearance() },
+ ) {
+     private val widgetSampler = ProjectionWidgetSampler()
+     private var program = 0
+@@ -60,6 +60,7 @@ internal class ProjectedDashboardRenderer(
+     private var sampledArt: Bitmap? = null
+     private var albumAccent: Int? = null
+     private var wallpaperAccent: Int? = null
++    private var wallpaperAppearance = appearanceSource()
+     private var night = true
+     private var desiredNight = true
+     private var sourceStatus = ProjectionSourceStatus.WAITING
+@@ -202,11 +203,13 @@ internal class ProjectedDashboardRenderer(
+     }
+ 
+     private fun isNight(): Boolean =
+-        ProjectionThemePolicy.isNight(
+-            runCatching { systemNight() }.getOrNull(),
+-            java.util.Calendar
+-                .getInstance()
+-                .get(java.util.Calendar.HOUR_OF_DAY),
++        appearanceSource().night(
++            ProjectionThemePolicy.isNight(
++                runCatching { systemNight() }.getOrNull(),
++                java.util.Calendar
++                    .getInstance()
++                    .get(java.util.Calendar.HOUR_OF_DAY),
++            ),
+         )
+ 
+     fun animating(): Boolean = transitionStart >= 0 || pressMoving
+@@ -250,7 +253,7 @@ internal class ProjectedDashboardRenderer(
+             pendingSnapshot = snapshot()
+             desiredNight = isNight()
+         }
+-        if (desiredNight != night) return true
++        if (desiredNight != night || appearanceSource() != wallpaperAppearance) return true
+         val key = pendingSnapshot?.key ?: return false
+         val dirty = key.changesFrom(lastKey)
+         val widgetsDirty = layout.page == ProjectionPage.WIDGETS && key.widgetsChangedFrom(lastKey)
+@@ -273,12 +276,12 @@ internal class ProjectedDashboardRenderer(
+         val pageChanged = layout !== next
+         needsRefresh(next, now, nextSourceStatus, pressed, focused)
+         val nightNow = desiredNight
++        val nightChanged = nightNow != night
+         if (pageChanged || nightNow != night) {
+             layout = next
+             if (pageChanged) cardUniforms = panelUniforms()
+             if (nightNow != night) {
+                 night = nightNow
+-                uploadWallpaper()
+                 GL.glActiveTexture(GL.GL_TEXTURE0)
+                 GL.glBindTexture(GL.GL_TEXTURE_2D, texture)
+             }
+@@ -368,8 +371,10 @@ internal class ProjectedDashboardRenderer(
+             }
+         }
+         val accent = if (layout.page == ProjectionPage.MUSIC) accentFor(displayedMedia?.art) else null
+-        if (accent != wallpaperAccent) {
++        val appearance = appearanceSource()
++        if (nightChanged || accent != wallpaperAccent || appearance != wallpaperAppearance) {
+             wallpaperAccent = accent
++            wallpaperAppearance = appearance
+             uploadWallpaper()
+             GL.glActiveTexture(GL.GL_TEXTURE0)
+             GL.glBindTexture(GL.GL_TEXTURE_2D, texture)
+@@ -528,37 +533,7 @@ internal class ProjectedDashboardRenderer(
+         val h = (layout.height / 4).coerceAtLeast(1)
+         val image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+         try {
+-            val c = Canvas(image)
+-            val brush = Paint(Paint.ANTI_ALIAS_FLAG)
+-            val colors =
+-                if (night) {
+-                    intArrayOf(0xFF142B4A.toInt(), 0xFF263650.toInt(), 0xFF101E34.toInt())
+-                } else {
+-                    intArrayOf(0xFFB5D5EA.toInt(), 0xFFE9F2FC.toInt(), 0xFF96B7D7.toInt())
+-                }
+-            val tinted = colors.map { ProjectionAlbumPalette.blend(it, wallpaperAccent, night) }.toIntArray()
+-            brush.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), tinted, null, Shader.TileMode.CLAMP)
+-            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), brush)
+-            brush.shader =
+-                RadialGradient(
+-                    w * .27f,
+-                    h * .08f,
+-                    h * .92f,
+-                    if (night) 0xFF567EAE.toInt() else 0xFFF4FCFF.toInt(),
+-                    Color.TRANSPARENT,
+-                    Shader.TileMode.CLAMP,
+-                )
+-            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), brush)
+-            brush.shader =
+-                RadialGradient(
+-                    w * .82f,
+-                    h * .96f,
+-                    h * .83f,
+-                    if (night) 0xFF496C98.toInt() else 0xFF91B7DD.toInt(),
+-                    Color.TRANSPARENT,
+-                    Shader.TileMode.CLAMP,
+-                )
+-            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), brush)
++            wallpaperAppearance.draw(Canvas(image), w, h, night, wallpaperAccent)
+             GL.glActiveTexture(GL.GL_TEXTURE1)
+             GL.glBindTexture(GL.GL_TEXTURE_2D, wallpaper)
+             GLUtils.texImage2D(GL.GL_TEXTURE_2D, 0, image, 0)
+diff --git a/app/src/main/java/com/mcarplay/app/video/ProjectionAppearance.kt b/app/src/main/java/com/mcarplay/app/video/ProjectionAppearance.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..33dc9e1e6b992c26322d228188a749fff60a2f84
+--- /dev/null
++++ b/app/src/main/java/com/mcarplay/app/video/ProjectionAppearance.kt
+@@ -0,0 +1,67 @@
++package com.mcarplay.app.video
++
++import android.graphics.Bitmap
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.LinearGradient
++import android.graphics.Paint
++import android.graphics.RectF
++import android.graphics.Shader
++
++/** The renderer receives already decoded photos, so no provider or file I/O runs on its thread. */
++data class ProjectionAppearance(
++    val wallpaperVisible: Boolean = true,
++    val mode: Mode = Mode.SYSTEM,
++    val lightPhoto: Bitmap? = null,
++    val darkPhoto: Bitmap? = null,
++) {
++    enum class Mode { SYSTEM, LIGHT, DARK }
++
++    fun night(systemNight: Boolean): Boolean =
++        when (mode) {
++            Mode.SYSTEM -> systemNight
++            Mode.LIGHT -> false
++            Mode.DARK -> true
++        }
++
++    fun draw(
++        canvas: Canvas,
++        width: Int,
++        height: Int,
++        night: Boolean,
++        accent: Int? = null,
++    ) {
++        if (!wallpaperVisible) {
++            canvas.drawColor(Color.BLACK)
++            return
++        }
++
++        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
++        val photo = if (night) darkPhoto else lightPhoto
++        if (photo != null) {
++            val scale = maxOf(width.toFloat() / photo.width, height.toFloat() / photo.height)
++            val dx = (width - photo.width * scale) / 2f
++            val dy = (height - photo.height * scale) / 2f
++            canvas.drawBitmap(photo, null, RectF(dx, dy, width - dx, height - dy), paint)
++            return
++        }
++
++        val colors =
++            if (night) {
++                intArrayOf(0xFF122038.toInt(), 0xFF254F70.toInt(), 0xFF101726.toInt())
++            } else {
++                intArrayOf(0xFF9FC5DB.toInt(), 0xFFEAF0F6.toInt(), 0xFF8CA9C5.toInt())
++            }
++        paint.shader =
++            LinearGradient(
++                0f,
++                0f,
++                width.toFloat(),
++                height.toFloat(),
++                colors.map { ProjectionAlbumPalette.blend(it, accent, night) }.toIntArray(),
++                null,
++                Shader.TileMode.CLAMP,
++            )
++        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
++    }
++}
+diff --git a/app/src/main/java/com/mcarplay/app/video/ProjectionNavigationNotice.kt b/app/src/main/java/com/mcarplay/app/video/ProjectionNavigationNotice.kt
+index 2f93fb66a77aae33fba0bb933f6cddbf9ea8c6e5..8bd57d0f397a696d7b20bc4dc047de5fcf2956f8 100644
+--- a/app/src/main/java/com/mcarplay/app/video/ProjectionNavigationNotice.kt
++++ b/app/src/main/java/com/mcarplay/app/video/ProjectionNavigationNotice.kt
+@@ -98,6 +98,9 @@ internal class ProjectionNoticeStore<T : Any> {
+         if (request == requestEpoch()) value = notice
+     }
+ 
++    @Synchronized
++    fun hasNotice(): Boolean = enabled && connected && owner != null && value != null
++
+     @Synchronized
+     fun snapshot(forOwner: Any): T? = value.takeIf { owner === forOwner && enabled && connected }
+ }
+diff --git a/app/src/main/java/com/mcarplay/app/video/VideoSender.kt b/app/src/main/java/com/mcarplay/app/video/VideoSender.kt
+index fcc9da7004dee39da8243cc801af097b53ebf23e..a8674d62fae7d58cc1b457ebe647694591fe2210 100644
+--- a/app/src/main/java/com/mcarplay/app/video/VideoSender.kt
++++ b/app/src/main/java/com/mcarplay/app/video/VideoSender.kt
+@@ -77,6 +77,7 @@ class VideoSender(
+     private val uptimeMs: () -> Long = { android.os.SystemClock.uptimeMillis() },
+     private val projectionPhoneStatus: () -> ProjectionPhoneStatus = { ProjectionPhoneStatus(null, null) },
+     private val projectionSystemNight: () -> Boolean? = { null },
++    private val projectionAppearance: () -> ProjectionAppearance = { ProjectionAppearance() },
+ ) {
+     @Volatile
+     private var width: Int = (width / 2) * 2
+@@ -1089,6 +1090,7 @@ class VideoSender(
+                     runtimeFps = { policy?.fps() ?: fps },
+                     projectionPhoneStatus = projectionPhoneStatus,
+                     projectionSystemNight = projectionSystemNight,
++                    projectionAppearance = projectionAppearance,
+                     onRenderDuration = { durationNs -> policy?.recordRender(uptimeMs(), durationNs) },
+                     allowIdleDashboard = { running.get() && !quiescing.get() && !screenSuspendedReported.get() && phoneOwnsScreen() },
+                 ) {
+diff --git a/app/src/main/res/drawable/ic_display.xml b/app/src/main/res/drawable/ic_display.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..46d1b3da7f82a4fd335ef354c03c300cb218282d
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_display.xml
+@@ -0,0 +1,13 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@android:color/transparent"
++        android:strokeColor="#FFFFFFFF"
++        android:strokeWidth="1.8"
++        android:strokeLineCap="round"
++        android:strokeLineJoin="round"
++        android:pathData="M4,4.5h16a1.5,1.5 0,0 1,1.5 1.5v10a1.5,1.5 0,0 1,-1.5 1.5H4A1.5,1.5 0,0 1,2.5 16V6A1.5,1.5 0,0 1,4 4.5z M12,17.5v3 M8.5,20.5h7" />
++</vector>
+diff --git a/app/src/main/res/drawable/ic_navigation.xml b/app/src/main/res/drawable/ic_navigation.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..676403bf5ba08be1a2c791bc8095c1aab167cf6c
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_navigation.xml
+@@ -0,0 +1,11 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp" android:height="24dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <path
++        android:fillColor="@android:color/transparent"
++        android:strokeColor="@android:color/white"
++        android:strokeWidth="1.7"
++        android:strokeLineCap="round"
++        android:strokeLineJoin="round"
++        android:pathData="M3,10 L21,3 L14,21 L11,13 Z" />
++</vector>
+diff --git a/app/src/main/res/layout/activity_main.xml b/app/src/main/res/layout/activity_main.xml
+index b1ea49f1a37b2f1d097c5a3dd8aaa19f94268ae8..3ec2b65494c64b86e697a96dba3970a2f892694f 100644
+--- a/app/src/main/res/layout/activity_main.xml
++++ b/app/src/main/res/layout/activity_main.xml
+@@ -21,6 +21,7 @@
+ 
+             <!-- ==================== 顶部应用栏 ==================== -->
+             <LinearLayout
++                android:id="@+id/vehicleHeader"
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:paddingStart="16dp"
+@@ -38,7 +39,7 @@
+                     <TextView
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+-                        android:text="@string/app_name"
++                        android:text="@string/main_vehicle_home_title"
+                         android:textColor="@color/ui_text"
+                         android:textSize="32sp"
+                         android:letterSpacing="-0.025"
+@@ -49,12 +50,11 @@
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:layout_marginTop="2dp"
+-                        android:drawableStart="@drawable/ic_dot_small"
+-                        android:drawablePadding="5dp"
++
+                         android:gravity="center_vertical"
+                         android:textColor="@color/ui_text_secondary"
+-                        android:textSize="11.5sp"
+-                        android:text="@string/main_device_detecting" />
++                        android:textSize="14sp"
++                        android:text="@string/cockpit_target_auto" />
+                 </LinearLayout>
+ 
+                 <TextView
+@@ -63,12 +63,12 @@
+                     android:layout_height="wrap_content"
+                     android:minHeight="44dp"
+                     android:background="@drawable/bg_chip"
+-                    android:drawableStart="@drawable/ic_dot_small"
++                    android:drawableStart="@drawable/ic_brightness"
+                     android:drawablePadding="6dp"
+                     android:gravity="center_vertical"
+                     android:paddingStart="12dp"
+                     android:paddingEnd="12dp"
+-                    android:text="@string/main_shizuku_chip_online"
++                    android:text="@string/cockpit_app_appearance"
+                     android:textColor="@color/ui_dock_text"
+                     android:textSize="11.5sp"
+                     android:textStyle="bold" />
+@@ -123,6 +123,16 @@
+                 android:paddingEnd="20dp"
+                 android:paddingBottom="16dp">
+ 
++                <ImageView
++                    android:id="@+id/vehicleEmblem"
++                    android:layout_width="128dp"
++                    android:layout_height="96dp"
++                    android:layout_marginBottom="4dp"
++                    android:importantForAccessibility="no"
++                    android:scaleType="fitCenter"
++                    android:src="@drawable/ic_car"
++                    app:tint="@color/ui_accent_text" />
++
+                 <!-- 状态行：状态字 + 残留屏清理入口（检测到残留且用户暂缓时出现） -->
+                 <LinearLayout
+                     android:layout_width="wrap_content"
+@@ -913,6 +923,23 @@
+             </LinearLayout>
+         </LinearLayout>
+     </ScrollView>
++        <ScrollView
++            android:id="@+id/displayScroll"
++            android:layout_width="match_parent"
++            android:layout_height="match_parent"
++            android:clipToPadding="false"
++            android:fillViewport="true"
++            android:paddingBottom="28dp"
++            android:scrollbars="none"
++            android:visibility="gone">
++
++            <LinearLayout
++                android:id="@+id/cockpitContainer"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical" />
++        </ScrollView>
++
+         <ScrollView
+             android:id="@+id/settingsScroll"
+             android:layout_width="match_parent"
+@@ -929,6 +956,15 @@
+                 android:layout_height="wrap_content"
+                 android:orientation="vertical">
+ 
++            <TextView
++                android:id="@+id/btnBackFromAdvanced"
++                android:layout_width="wrap_content"
++                android:layout_height="48dp"
++                android:gravity="center_vertical"
++                android:text="@string/cockpit_back"
++                android:textColor="@color/ui_accent_text"
++                android:textSize="15sp" />
++
+             <TextView
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+@@ -1543,6 +1579,17 @@
+                 android:layout_height="wrap_content"
+                 android:orientation="vertical">
+ 
++            <TextView
++                android:id="@+id/btnBackFromDiagnostics"
++                android:layout_width="wrap_content"
++                android:layout_height="48dp"
++                android:gravity="center_vertical"
++                android:paddingStart="8dp"
++                android:text="@string/cockpit_back"
++                android:textColor="@color/ui_accent_text"
++                android:textSize="14sp"
++                android:textStyle="bold" />
++
+             <TextView
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+@@ -2299,7 +2346,7 @@
+                 android:layout_height="24dp"
+                 android:duplicateParentState="true"
+                 android:importantForAccessibility="no"
+-                android:src="@drawable/ic_tab_settings"
++                android:src="@drawable/ic_display"
+                 app:tint="@color/ui_tab_tint" />
+ 
+             <TextView
+@@ -2335,7 +2382,7 @@
+                 android:layout_height="24dp"
+                 android:duplicateParentState="true"
+                 android:importantForAccessibility="no"
+-                android:src="@drawable/ic_tab_diagnostics"
++                android:src="@drawable/ic_tab_settings"
+                 app:tint="@color/ui_tab_tint" />
+ 
+             <TextView
+diff --git a/app/src/main/res/layout/fragment_panel_display.xml b/app/src/main/res/layout/fragment_panel_display.xml
+index 4101b53dcc33122d2ec0d1ceed84ccdb8f0e06ba..10446d20a83853edd7acd7dd47ce2cf242687c15 100644
+--- a/app/src/main/res/layout/fragment_panel_display.xml
++++ b/app/src/main/res/layout/fragment_panel_display.xml
+@@ -3,6 +3,8 @@
+ 
+     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="16dp" android:paddingTop="12dp" android:paddingRight="16dp" android:paddingBottom="24dp">
+ 
++        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="10dp" android:text="@string/lay_display" android:textColor="@color/ui_text" android:textSize="30sp" android:textStyle="bold" />
++
+         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="18dp" android:text="@string/lay_display_desc" android:textColor="@color/ui_text_secondary" android:textSize="14sp" />
+ 
+         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:background="@drawable/ui_bg_card" android:orientation="vertical" android:padding="16dp">
+@@ -30,6 +32,12 @@
+                 <TextView android:id="@+id/btnCallNoticesOff" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center" android:paddingHorizontal="18dp" android:text="@string/lay_off_short" android:textColor="@color/ui_text_secondary" />
+             </LinearLayout>
+             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/r44_call_notices_desc" android:textColor="@color/ui_text_secondary" android:textSize="13sp" />
++            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/lay_album_art_sync" android:textColor="@color/ui_text" android:textSize="16sp" android:textStyle="bold" />
++            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_segment" android:orientation="horizontal" android:padding="3dp">
++                <TextView android:id="@+id/btnAlbumArtOn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center" android:paddingHorizontal="18dp" android:text="@string/lay_on" android:textColor="@color/ui_text_secondary" />
++                <TextView android:id="@+id/btnAlbumArtOff" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center" android:paddingHorizontal="18dp" android:text="@string/lay_off_short" android:textColor="@color/ui_text_secondary" />
++            </LinearLayout>
++            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/lay_album_art_sync_desc" android:textColor="@color/ui_text_secondary" android:textSize="13sp" />
+         </LinearLayout>
+ 
+         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:background="@drawable/ui_bg_card" android:orientation="vertical" android:padding="16dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lay_screen_off" android:textColor="@color/ui_text" android:textSize="16sp" android:layout_marginTop="0dp" android:textStyle="bold" />
+diff --git a/app/src/main/res/values-en/strings_cockpit.xml b/app/src/main/res/values-en/strings_cockpit.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d6584d650fdc6cf911d3e51cd7c90cbd44af7a3
+--- /dev/null
++++ b/app/src/main/res/values-en/strings_cockpit.xml
+@@ -0,0 +1,108 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="cockpit_connection">Connection &amp; Bluetooth</string>
++    <string name="cockpit_sound">Sound &amp; Music</string>
++    <string name="cockpit_navigation">Navigation &amp; Location</string>
++    <string name="cockpit_quality">Display Quality</string>
++    <string name="cockpit_wallpaper">Car Wallpaper</string>
++    <string name="cockpit_widgets">Sidebar &amp; Widgets</string>
++    <string name="cockpit_trip">Trip Information</string>
++    <string name="cockpit_permissions">Permissions &amp; Background</string>
++    <string name="cockpit_advanced">Advanced Settings</string>
++    <string name="cockpit_diagnostics">Diagnostics &amp; Logs</string>
++    <string name="cockpit_vehicle_services">Vehicle &amp; Connection</string>
++    <string name="cockpit_dashboard">Driving &amp; Dashboard</string>
++    <string name="cockpit_support">App &amp; Support</string>
++    <string name="cockpit_search">Search settings</string>
++    <string name="cockpit_no_results">No matching settings</string>
++    <string name="cockpit_target">Target Receiver</string>
++    <string name="cockpit_target_auto">Choose a paired receiver automatically</string>
++    <string name="cockpit_vehicle_profile">Change Vehicle Profile</string>
++    <string name="cockpit_vehicle_connected">Projecting</string>
++    <string name="cockpit_vehicle_waiting">Waiting to connect</string>
++    <string name="cockpit_vehicle_connecting">Connecting</string>
++    <string name="cockpit_connect">Connect</string>
++    <string name="cockpit_receiver">Receiver</string>
++    <string name="cockpit_audio">Audio</string>
++    <string name="cockpit_maps">Navigation</string>
++    <string name="cockpit_fps">Target Frame Rate</string>
++    <string name="cockpit_fps_value">%1$d fps</string>
++    <string name="cockpit_scale">Display Scale</string>
++    <string name="cockpit_scale_value">%1$d%%</string>
++    <string name="cockpit_quality_summary">%1$d fps · %2$d%%</string>
++    <string name="cockpit_applies_next">Applies on the next connection.</string>
++    <string name="cockpit_auto_connect">Automatic Connection</string>
++    <string name="cockpit_bt_wake">Bluetooth Wake on Arrival</string>
++    <string name="cockpit_bt_wake_desc">Automatically attempt projection when the receiver connects over Bluetooth.</string>
++    <string name="cockpit_companion">System Companion Authorization</string>
++    <string name="cockpit_companion_allowed">Authorized · %1$s</string>
++    <string name="cockpit_companion_select">Select a paired receiver first.</string>
++    <string name="cockpit_companion_explain">Allow Android to start the mcarplay service in the background when the receiver connects.</string>
++    <string name="cockpit_companion_revoke">Remove Authorization</string>
++    <string name="cockpit_companion_unavailable">System companion authorization is unavailable on this device.</string>
++    <string name="cockpit_carwith_auto">Connect When CarWith Starts</string>
++    <string name="cockpit_carwith_auto_desc">Attempt to connect to the selected receiver when Xiaomi CarWith posts its foreground service notification. Requires notification access and pauses for 30 seconds after a manual disconnect.</string>
++    <string name="cockpit_open_carwith">Open Phone Car Link</string>
++    <string name="cockpit_open_carwith_desc">Open the phone’s car connectivity settings.</string>
++    <string name="cockpit_bluetooth_calls">Bluetooth &amp; Calls</string>
++    <string name="cockpit_bluetooth_settings">Bluetooth Settings &amp; Devices</string>
++    <string name="cockpit_call_notice">Incoming Call Card</string>
++    <string name="cockpit_call_notice_desc">Show incoming call alerts on the supported projected dashboard. The phone dialer and receiver Bluetooth control the call audio route.</string>
++    <string name="cockpit_audio_output">Car Audio Output</string>
++    <string name="cockpit_audio_mode">Audio Output Mode</string>
++    <string name="cockpit_audio_choose">Ask When Connecting</string>
++    <string name="cockpit_audio_projection">Projection Audio</string>
++    <string name="cockpit_audio_video_only">Video Only</string>
++    <string name="cockpit_audio_state">Current Audio Status</string>
++    <string name="cockpit_audio_streaming">Sending audio to the receiver</string>
++    <string name="cockpit_audio_inactive">Waiting for the projection audio stream</string>
++    <string name="cockpit_audio_disconnected">Available after connecting</string>
++    <string name="cockpit_music">Music Display</string>
++    <string name="cockpit_album_desc">Show current artwork on the supported projected music card.</string>
++    <string name="cockpit_navigation_sync">Navigation Integration</string>
++    <string name="cockpit_navigation_status">Navigation Status</string>
++    <string name="cockpit_navigation_active">Navigation guidance received</string>
++    <string name="cockpit_navigation_waiting">Waiting for projected navigation guidance</string>
++    <string name="cockpit_navigation_card">Projected Navigation Guidance</string>
++    <string name="cockpit_navigation_card_desc">Show navigation notifications from supported map apps on the projected dashboard.</string>
++    <string name="cockpit_open_amap">Open Amap</string>
++    <string name="cockpit_amap_missing">Amap could not be opened on this phone.</string>
++    <string name="cockpit_location">Location</string>
++    <string name="cockpit_location_settings">Phone Location Services</string>
++    <string name="cockpit_location_settings_desc">Navigation apps use the phone’s location services.</string>
++    <string name="cockpit_location_on">On</string>
++    <string name="cockpit_location_off">Off</string>
++    <string name="cockpit_display_background">Car Display Background</string>
++    <string name="cockpit_wallpaper_mode">Wallpaper Mode</string>
++    <string name="cockpit_wallpaper_system">Follow Phone Appearance</string>
++    <string name="cockpit_wallpaper_light">Light Wallpaper</string>
++    <string name="cockpit_wallpaper_dark">Dark Wallpaper</string>
++    <string name="cockpit_wallpaper_fixed_light">Always Light</string>
++    <string name="cockpit_wallpaper_fixed_dark">Always Dark</string>
++    <string name="cockpit_wallpaper_show">Show Wallpaper</string>
++    <string name="cockpit_wallpaper_show_desc">Applies to the mcarplay projected dashboard. When off, the background around the projection is black.</string>
++    <string name="cockpit_wallpaper_preview">Wallpaper Preview</string>
++    <string name="cockpit_wallpaper_builtin">Built-in Background</string>
++    <string name="cockpit_wallpaper_custom">Custom Photo</string>
++    <string name="cockpit_wallpaper_pick">Choose Photo</string>
++    <string name="cockpit_wallpaper_reset">Restore Built-in Wallpaper</string>
++    <string name="cockpit_wallpaper_failed">Could not save this wallpaper. Choose another photo.</string>
++    <string name="cockpit_widgets_enable">Enable Projected Dashboard</string>
++    <string name="cockpit_widgets_desc">Enable the sidebar, music, navigation and widgets pages in compatible display modes. Applies on the next connection.</string>
++    <string name="cockpit_widgets_on">On</string>
++    <string name="cockpit_widgets_off">Off</string>
++    <string name="cockpit_playing">Now Playing</string>
++    <string name="cockpit_music_idle">No playback information</string>
++    <string name="cockpit_notifications">Notification Access</string>
++    <string name="cockpit_battery">Lock Screen &amp; Battery Optimization</string>
++    <string name="cockpit_enabled">Allowed</string>
++    <string name="cockpit_not_enabled">Permission needed</string>
++    <string name="cockpit_app_permissions">App Permissions</string>
++    <string name="cockpit_app_appearance">App Appearance</string>
++    <string name="cockpit_back">Back</string>
++    <string name="cockpit_check_updates">Check for Updates</string>
++    <string name="cockpit_target_state">%1$s · %2$s</string>
++    <string name="cockpit_appearance_system">System</string>
++    <string name="cockpit_appearance_blue">Ocean Blue</string>
++    <string name="cockpit_appearance_green">Jade Green</string>
++</resources>
+diff --git a/app/src/main/res/values-en/strings_lay.xml b/app/src/main/res/values-en/strings_lay.xml
+index 133269c9ff9ba082a25e873edf3f97a5aa71a6f8..05419f040fcc29d9f92b0e020bd23c1b97f67959 100644
+--- a/app/src/main/res/values-en/strings_lay.xml
++++ b/app/src/main/res/values-en/strings_lay.xml
+@@ -42,4 +42,8 @@
+     <string name="sf_passat_retry">Selected: rebuild once on failure</string>
+     <string name="sf_passat_disconnect">Selected: disconnect after repeated failures</string>
+     <string name="sf_passat_norebuild">Selected: no stream rebuild on icon tap</string>
++    <string name="lay_album_art_sync">Sync album artwork to the head unit</string>
++    <string name="lay_album_art_sync_desc">Show the current track artwork on the head unit dashboard. Track information remains available when disabled.</string>
++    <string name="lay_album_art_sync_on">Album artwork sync enabled</string>
++    <string name="lay_album_art_sync_off">Album artwork sync disabled</string>
+ </resources>
+diff --git a/app/src/main/res/values-en/strings_main.xml b/app/src/main/res/values-en/strings_main.xml
+index 6341ada22098ef27a57cb2b47639edfc968ff2d1..32d7d4c401857b07b9da584a3550179db123d5c7 100644
+--- a/app/src/main/res/values-en/strings_main.xml
++++ b/app/src/main/res/values-en/strings_main.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="main_vehicle_home_title">My Vehicle</string>
+     <string name="main_device_detecting">Detecting device</string>
+     <string name="main_shizuku_chip_online">Car service online</string>
+     <string name="main_hero_idle">Not connected</string>
+@@ -70,9 +71,9 @@
+     <string name="whats_new_title">What\'s new in %1$s</string>
+     <string name="whats_new_title_unreleased">What\'s new (development build)</string>
+     <string name="whats_new_ok">Got it</string>
+-    <string name="main_tab_connect">Connect</string>
+-    <string name="main_tab_settings">Settings</string>
+-    <string name="main_tab_diagnostics">Diagnostics</string>
++    <string name="main_tab_connect">Vehicle</string>
++    <string name="main_tab_settings">Display</string>
++    <string name="main_tab_diagnostics">Settings</string>
+     <string name="main_diag_checks_title">Self-test &amp; simulation</string>
+     <string name="main_vehicle_title">Vehicle profile</string>
+     <string name="main_vehicle_auto">Automatic (from what the head unit reports)</string>
+diff --git a/app/src/main/res/values/strings_cockpit.xml b/app/src/main/res/values/strings_cockpit.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..179c9d555aba790b1264cbf5eea526c4f3f666bd
+--- /dev/null
++++ b/app/src/main/res/values/strings_cockpit.xml
+@@ -0,0 +1,108 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="cockpit_connection">连接与蓝牙</string>
++    <string name="cockpit_sound">声音与音乐</string>
++    <string name="cockpit_navigation">导航与定位</string>
++    <string name="cockpit_quality">画面质量</string>
++    <string name="cockpit_wallpaper">车机壁纸</string>
++    <string name="cockpit_widgets">侧栏与小组件</string>
++    <string name="cockpit_trip">行程信息</string>
++    <string name="cockpit_permissions">权限与后台</string>
++    <string name="cockpit_advanced">高级设置</string>
++    <string name="cockpit_diagnostics">诊断与日志</string>
++    <string name="cockpit_vehicle_services">车机与连接</string>
++    <string name="cockpit_dashboard">驾驶与座舱</string>
++    <string name="cockpit_support">应用与支持</string>
++    <string name="cockpit_search">搜索设置</string>
++    <string name="cockpit_no_results">没有匹配的设置</string>
++    <string name="cockpit_target">目标车机</string>
++    <string name="cockpit_target_auto">自动选择已配对车机</string>
++    <string name="cockpit_vehicle_profile">更换车型配置</string>
++    <string name="cockpit_vehicle_connected">投屏中</string>
++    <string name="cockpit_vehicle_waiting">等待连接</string>
++    <string name="cockpit_vehicle_connecting">正在连接</string>
++    <string name="cockpit_connect">连接</string>
++    <string name="cockpit_receiver">车机</string>
++    <string name="cockpit_audio">声音</string>
++    <string name="cockpit_maps">导航</string>
++    <string name="cockpit_fps">目标帧率</string>
++    <string name="cockpit_fps_value">%1$d fps</string>
++    <string name="cockpit_scale">画面细节</string>
++    <string name="cockpit_scale_value">%1$d%%</string>
++    <string name="cockpit_quality_summary">%1$d fps · %2$d%%</string>
++    <string name="cockpit_applies_next">下次连接时生效。</string>
++    <string name="cockpit_auto_connect">自动连接</string>
++    <string name="cockpit_bt_wake">上车蓝牙自动唤醒</string>
++    <string name="cockpit_bt_wake_desc">目标车机蓝牙连上后，自动尝试开始投屏。</string>
++    <string name="cockpit_companion">系统伴生唤醒授权</string>
++    <string name="cockpit_companion_allowed">已授权 · %1$s</string>
++    <string name="cockpit_companion_select">先选择一台已配对的目标车机。</string>
++    <string name="cockpit_companion_explain">允许 Android 在车机蓝牙连上时从后台启动 mcarplay 服务。</string>
++    <string name="cockpit_companion_revoke">撤销授权</string>
++    <string name="cockpit_companion_unavailable">当前系统无法完成车机伴生授权。</string>
++    <string name="cockpit_carwith_auto">车联服务启动后自动连车</string>
++    <string name="cockpit_carwith_auto_desc">观察到小米车联的前台服务通知时尝试连接目标车机。需要通知使用权，手动断开后冷却 30 秒。</string>
++    <string name="cockpit_open_carwith">打开手机车联</string>
++    <string name="cockpit_open_carwith_desc">打开手机上的车联设置。</string>
++    <string name="cockpit_bluetooth_calls">蓝牙与通话</string>
++    <string name="cockpit_bluetooth_settings">蓝牙连接与设备</string>
++    <string name="cockpit_call_notice">在投屏中显示来电</string>
++    <string name="cockpit_call_notice_desc">在支持的投屏仪表板中显示来电提醒。通话音源由手机拨号器与车机蓝牙控制。</string>
++    <string name="cockpit_audio_output">车机声音输出</string>
++    <string name="cockpit_audio_mode">声音输出模式</string>
++    <string name="cockpit_audio_choose">连接时选择</string>
++    <string name="cockpit_audio_projection">投屏音频</string>
++    <string name="cockpit_audio_video_only">仅视频</string>
++    <string name="cockpit_audio_state">当前声音状态</string>
++    <string name="cockpit_audio_streaming">正在向车机发送声音</string>
++    <string name="cockpit_audio_inactive">投屏音频流待就绪</string>
++    <string name="cockpit_audio_disconnected">连接车机后显示</string>
++    <string name="cockpit_music">音乐显示</string>
++    <string name="cockpit_album_desc">在支持的投屏音乐卡上显示当前专辑封面。</string>
++    <string name="cockpit_navigation_sync">导航联动</string>
++    <string name="cockpit_navigation_status">导航状态</string>
++    <string name="cockpit_navigation_active">已收到导航指引</string>
++    <string name="cockpit_navigation_waiting">等待投屏中的导航指引</string>
++    <string name="cockpit_navigation_card">在投屏中显示导航指引</string>
++    <string name="cockpit_navigation_card_desc">将受支持地图应用的导航通知显示在投屏仪表板中。</string>
++    <string name="cockpit_open_amap">打开高德地图</string>
++    <string name="cockpit_amap_missing">手机上找不到可打开的高德地图。</string>
++    <string name="cockpit_location">定位辅助</string>
++    <string name="cockpit_location_settings">手机定位服务</string>
++    <string name="cockpit_location_settings_desc">导航应用直接使用系统定位。</string>
++    <string name="cockpit_location_on">已开启</string>
++    <string name="cockpit_location_off">已关闭</string>
++    <string name="cockpit_display_background">车机背景</string>
++    <string name="cockpit_wallpaper_mode">壁纸模式</string>
++    <string name="cockpit_wallpaper_system">跟随手机外观</string>
++    <string name="cockpit_wallpaper_light">浅色壁纸</string>
++    <string name="cockpit_wallpaper_dark">深色壁纸</string>
++    <string name="cockpit_wallpaper_fixed_light">固定浅色</string>
++    <string name="cockpit_wallpaper_fixed_dark">固定深色</string>
++    <string name="cockpit_wallpaper_show">显示壁纸</string>
++    <string name="cockpit_wallpaper_show_desc">用于 mcarplay 投屏仪表板。关闭后，投屏画面周围使用纯黑背景。</string>
++    <string name="cockpit_wallpaper_preview">壁纸预览</string>
++    <string name="cockpit_wallpaper_builtin">内置背景</string>
++    <string name="cockpit_wallpaper_custom">自选照片</string>
++    <string name="cockpit_wallpaper_pick">从手机选择照片</string>
++    <string name="cockpit_wallpaper_reset">恢复内置壁纸</string>
++    <string name="cockpit_wallpaper_failed">壁纸保存失败，请选择另一张照片。</string>
++    <string name="cockpit_widgets_enable">开启投屏仪表板</string>
++    <string name="cockpit_widgets_desc">在兼容的显示模式中启用侧栏与音乐、导航和小组件页面。下次连接时生效。</string>
++    <string name="cockpit_widgets_on">已开启</string>
++    <string name="cockpit_widgets_off">未开启</string>
++    <string name="cockpit_playing">正在播放</string>
++    <string name="cockpit_music_idle">暂无播放信息</string>
++    <string name="cockpit_notifications">通知使用权</string>
++    <string name="cockpit_battery">锁屏与电池优化</string>
++    <string name="cockpit_enabled">已授权</string>
++    <string name="cockpit_not_enabled">待授权</string>
++    <string name="cockpit_app_permissions">应用权限</string>
++    <string name="cockpit_app_appearance">应用外观</string>
++    <string name="cockpit_back">返回</string>
++    <string name="cockpit_check_updates">检查更新</string>
++    <string name="cockpit_target_state">%1$s · %2$s</string>
++    <string name="cockpit_appearance_system">跟随系统</string>
++    <string name="cockpit_appearance_blue">暮海蓝</string>
++    <string name="cockpit_appearance_green">松石绿</string>
++</resources>
+diff --git a/app/src/main/res/values/strings_lay.xml b/app/src/main/res/values/strings_lay.xml
+index 605faa5061788034779f6f123218a3947c735414..90f66d1e05f3d47b74f589c661dce8073e5f78b1 100644
+--- a/app/src/main/res/values/strings_lay.xml
++++ b/app/src/main/res/values/strings_lay.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
+-    <string name="lay_display">显示</string>
++    <string name="lay_display">画面</string>
+     <string name="lay_disclaimer_intro">首次使用前请完整阅读。接受后可在主界面底部随时重看。</string>
+     <string name="lay_decline">放弃使用</string>
+     <string name="cd_back">返回</string>
+@@ -42,4 +42,8 @@
+     <string name="sf_passat_retry">已选：失败后重建一次</string>
+     <string name="sf_passat_disconnect">已选：连续失败后断开</string>
+     <string name="sf_passat_norebuild">已选：点图标不重建主屏流</string>
++    <string name="lay_album_art_sync">同步专辑封面到车机</string>
++    <string name="lay_album_art_sync_desc">将当前播放歌曲的专辑封面显示在车机与仪表盘上；关闭后仅保留歌曲信息。</string>
++    <string name="lay_album_art_sync_on">已开启专辑封面同步</string>
++    <string name="lay_album_art_sync_off">已关闭专辑封面同步</string>
+ </resources>
+diff --git a/app/src/main/res/values/strings_main.xml b/app/src/main/res/values/strings_main.xml
+index 49a75081fa564a3b735294c447053fc8a077dadc..fe33f2d6e14990617d6d137ea4513876e1da2673 100644
+--- a/app/src/main/res/values/strings_main.xml
++++ b/app/src/main/res/values/strings_main.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
++    <string name="main_vehicle_home_title">我的座驾</string>
+     <string name="main_device_detecting">设备检测中</string>
+     <string name="main_shizuku_chip_online">车机服务在线</string>
+     <string name="main_hero_idle">未连接</string>
+@@ -70,9 +71,9 @@
+     <string name="whats_new_title">更新内容 · %1$s</string>
+     <string name="whats_new_title_unreleased">更新内容（开发构建）</string>
+     <string name="whats_new_ok">知道了</string>
+-    <string name="main_tab_connect">连接</string>
+-    <string name="main_tab_settings">设置</string>
+-    <string name="main_tab_diagnostics">诊断</string>
++    <string name="main_tab_connect">车辆</string>
++    <string name="main_tab_settings">画面</string>
++    <string name="main_tab_diagnostics">设置</string>
+     <string name="main_diag_checks_title">自检与模拟</string>
+     <string name="main_vehicle_title">车型适配</string>
+     <string name="main_vehicle_auto">自动（按车机自报信息判断）</string>

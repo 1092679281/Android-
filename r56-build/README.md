@@ -57,3 +57,26 @@ The R44 Actions artifact expires on 2026-12-25. The validation workflow archives
   应用只会发现已公开、有匹配 APK 的发行项。签名不匹配、版本退回和重复标签都会阻止发布。
 - PR 演练使用单次测试密钥签发两个版本，在 Android 17 模拟器覆盖安装，检查版本、
   安装记录和已有通知授权。测试证书只用于该次演练。
+
+## R58.5 座舱界面预览 / 0.1.46
+
+从 [R58.5 验证产物](https://github.com/1092679281/Android-/actions/runs/45998362756/artifacts/15196764293)
+解压其中的 `mcarplay-R58.5-0.1.45-candidate-source.zip`。补丁基线有 837 个文件，源码树 SHA-256
+为 `ee63699431fde032169ee3bc33cdf6aa6dfa16c0bc7097766c0fbb3e26dc5173`。
+
+在解压后的 Android 项目根目录执行，`kit` 指向本仓库检出的绝对路径：
+
+```bash
+kit=/path/to/Android-
+patch="$kit/r56-build/maintenance/R58.5-cockpit-0.1.46.patch"
+git apply --check "$patch"
+git apply "$patch"
+bzip2 -dc "$kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
+./gradlew --dependency-verification strict spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug
+```
+
+自选壁纸和专辑封面用于 mcarplay 的投屏仪表板。壁纸可跟随手机外观或固定浅色、深色。导航和来电显示
+需要通知使用权及兼容的投屏布局。车联自动连接会在选定目标车机及识别到小米车联前台服务时尝试启动，
+并遵守手动断开冷却和自动重连保护。
+
+该分支供界面预览与测试。覆盖升级需要与目标手机原 APK 相同的签名证书。正式 OTA 继续使用上一节的签名流程。
