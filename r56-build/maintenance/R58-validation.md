@@ -253,3 +253,13 @@ Patch: `r56-build/maintenance/R58.5.4-terminal-mfi-autoconnect-block.patch.bz2`
 - OTA rehearsal [46216253010](https://github.com/1092679281/Android-/actions/runs/46216253010) passed the same-source verification and Android 17 in-place update. Evidence [artifact 15292857351](https://github.com/1092679281/Android-/actions/runs/46216253010/artifacts/15292857351) records appId 10156 updated from versionCode 1450000 to 1460000; firstInstallTime remained `2026-11-29 02:58:28`, POST_NOTIFICATIONS remained granted, and the package launched after update. This is a disposable same-signer rehearsal, not proof of compatibility with the user's old R58.5 Debug certificate.
 - Verified CI source and Standard/Remote Debug APK artifact: [15292786580](https://github.com/1092679281/Android-/actions/runs/46216253034/artifacts/15292786580). It is a CI candidate, not a production-signed public release. The production-signing/release-draft job was skipped on this PR run.
 - Phase 1c T0 is complete. Phase 2–6, T1/T2 vehicle regression, authorized MFi validation and physical-device Bluetooth/media behavior remain outstanding.
+
+
+## R58.5.8 Phase 2a EventCommandRouter candidate (2026-11-29)
+
+- Based on the T0-verified R58.5.7 source tree (854 files; canonical fingerprint `b05aa9fd072f16377246c111a406e3f0e87108106fd79a08e3ccf8cc44dfb028`).
+- Extracts the event-channel command `when(type)` dispatch into `session/EventCommandRouter`. The existing HID, iAP2, force-keyframe, changeModes, requestUI and unknown-command business bodies remain inline as injected handlers; this phase does not move or rewrite protocol business logic.
+- The current-attempt predicate preserves the prior short-circuit guard: first compare `currentClient === client`, then evaluate `!wasCancelled()`. A stale attempt drops the event before any handler is invoked.
+- Adds four JVM tests: five supported command routes, unknown/missing type fallback, stale-attempt drop, and exact type matching. An isolated Kotlin compiler smoke test passed locally. The full Gradle/Android suite is not available in the local container (Gradle distribution download is blocked); GitHub CI is authoritative.
+- Candidate reconstructed tree before CI Spotless formatting: 856 files, SHA-256 `394446c7521c924fdf0e45e99b9a0df0745e3c62c7c4b3968aff4f42c3d92412`. The CI step runs Spotless apply/check and then enforces the canonical fingerprint; update this record only from the final successful run.
+- T0 Android CI, both Debug variants, Release/R8, Android 17 startup and OTA in-place update are pending. Do not distribute this candidate until the strict source fingerprint and all CI/OTA gates pass. Production signer continuity with the previously installed R58.5 Debug APK remains a separate release gate.
