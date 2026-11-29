@@ -114,7 +114,7 @@ wrapper = """    /** Bind the invite wait to the advertiser and verified evidenc
             mdnsEndpointFound = { endpointBrowser?.awaitEndpoint(0) != null },
             advertisedAtMillis = { advertiser?.advertisedAtMillis ?: 0L },
             reannounce = { targetSsid ->
-                advertiser?.ensureForNetwork(targetSsid, force = true, network = wifiConnector?.currentNetwork)
+                ctrlAdvertiser?.ensureForNetwork(targetSsid, force = true, network = wifiConnector?.currentNetwork)
             },
         )
     }
