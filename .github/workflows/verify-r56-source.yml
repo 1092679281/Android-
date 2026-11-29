@@ -2,12 +2,12 @@ name: Reconstruct and validate R56 plus maintenance candidates
 
 on:
   push:
-    branches: [maintenance/r56-source-of-truth]
+    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity]
     paths:
       - "r56-build/**"
       - ".github/workflows/verify-r56-source.yml"
   pull_request:
-    branches: [maintenance/r56-source-of-truth]
+    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity]
     paths:
       - "r56-build/**"
       - ".github/workflows/verify-r56-source.yml"
