@@ -58,7 +58,7 @@ The R44 Actions artifact expires on 2026-12-25. The validation workflow archives
 - PR 演练使用单次测试密钥签发两个版本，在 Android 17 模拟器覆盖安装，检查版本、
   安装记录和已有通知授权。测试证书只用于该次演练。
 
-## R58.5 座舱界面预览 / 0.1.46
+## R58.5 座舱界面预览 / 0.1.47
 
 从 [R58.5 验证产物](https://github.com/1092679281/Android-/actions/runs/45998362756/artifacts/15196764293)
 解压其中的 `mcarplay-R58.5-0.1.45-candidate-source.zip`。补丁基线有 837 个文件，源码树 SHA-256
@@ -68,9 +68,11 @@ The R44 Actions artifact expires on 2026-12-25. The validation workflow archives
 
 ```bash
 kit=/path/to/Android-
-patch="$kit/r56-build/maintenance/R58.5-cockpit-0.1.46.patch"
-git apply --check "$patch"
-git apply "$patch"
+for name in R58.5-cockpit-0.1.46.patch R58.5-xiaomi-lacrosse-0.1.47.patch; do
+  patch="$kit/r56-build/maintenance/$name"
+  git apply --check "$patch"
+  git apply "$patch"
+done
 bzip2 -dc "$kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
 ./gradlew --dependency-verification strict spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug
 ```
@@ -78,5 +80,10 @@ bzip2 -dc "$kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2
 自选壁纸和专辑封面用于 mcarplay 的投屏仪表板。壁纸可跟随手机外观或固定浅色、深色。导航和来电显示
 需要通知使用权及兼容的投屏布局。车联自动连接会在选定目标车机及识别到小米车联前台服务时尝试启动，
 并遵守手动断开冷却和自动重连保护。
+
+0.1.47 面向小米 17 Pro 和 2023 别克新君越。连接页进入小米车联设置，并提供澎湃 OS 后台权限入口。
+声音的自动匹配优先复用小米车联原生音频或本次进程已有的音频采集授权。选定「蓝牙断开后保留投屏」
+时，该设置只对已经完成 Wi-Fi 交接且正在投屏的会话生效。画质页显示当前会话的目标帧率和缩放，君越相关
+布局沿用接收端自报 GM E2LB 及有效通告尺寸的判断。两台目标设备仍需联动验证。
 
 该分支供界面预览与测试。覆盖升级需要与目标手机原 APK 相同的签名证书。正式 OTA 继续使用上一节的签名流程。
