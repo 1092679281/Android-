@@ -218,3 +218,21 @@ Patch: `r56-build/maintenance/R58.5.4-terminal-mfi-autoconnect-block.patch.bz2`
 - Canonical source fingerprint after pinned Spotless formatting: 845 files, `5a7eaa91031ef446662d3ec7887df088854db84e6e0b7daf03a731a73f07436d`.
 - The R58.5.4 CI gate is ordered after R58.5.3 and the pinned dependency-checksum gate now depends on R58.5.4 success. A diagnostic source snapshot is retained if the strict fingerprint gate fails.
 - Current CI established the compressed/uncompressed patch checksums and apply-check. A rerun exposed a stale Gradle Spotless task result: `spotlessApply` reported success but the following `spotlessCheck` still saw the pre-format line layout in `SessionController.kt`. The R58.5.4 step now forces both formatter tasks to rerun and captures the post-format source before the check, so the discrepancy can be inspected without weakening the formatting or fingerprint gates. Android tests/build remain pending.
+
+
+## R58.5.5 Phase 1a / OTA verified checkpoint (2026-11-28)
+
+- Verified immutable maintenance commit: `1a97ef61107b0bf8a8b38d4e25943ce36ad55b9c`.
+- Canonical source: 850 files, SHA-256 `3b704fb8f83ba3c6f354291131be4fbcb9e9b2646e059138a5e0e72863864a7e`.
+- Android CI [46150030038](https://github.com/1092679281/Android-/actions/runs/46150030038) passed all gates. The downloaded XML reports contain 1,515 Standard and 1,540 Remote tests, zero failures, errors or skips.
+- [OTA run 46150030034](https://github.com/1092679281/Android-/actions/runs/46150030034) passed source/dependency integrity, same disposable rehearsal signer, Android 17 update of existing installation, and evidence upload. The persistent production-signing and release-draft jobs did not run.
+- [Verified candidate artifact](https://github.com/1092679281/Android-/actions/runs/46150030038/artifacts/15265612117). This is a verified CI candidate, not a signed production release or vehicle acceptance.
+- Phase 1a extracted the log, UI ports and legacy attempt adapter; Phase 1b/1c, T1/T2 and authorized MFi verification remain outstanding.
+
+## R58.5.6 Phase 1b environment candidate (2026-11-29)
+
+- Source additions: `r58.5.6/SessionEnvironment.kt`, `r58.5.6/SessionEnvironmentTest.kt` and anchored application script.
+- Route SessionController diagnostic, Bluetooth-session gate, dimmer, screen monitor, streaming-lock and physical-panel-power calls through typed production ports. The existing singleton implementations and resource owners are unchanged.
+- Extract only round-reset screen resource order: release the retiring sender's lock, then read the application context and stop the monitor, then deactivate dimmer. No BT detach or protocol reorder. Full three-reason cleanup consolidation remains Phase 1c.
+- Two focused tests passed locally with stubbed Android/platform/JUnit dependencies. This is not full Android compilation or real-device verification.
+- Locally reconstructed tree: 852 files, SHA-256 `909a93ee1c21acc014515dbe35d5c222e148269ff19828e833c6624abc8be30c`, derived from the downloaded, independently checked R58.5.5 source artifact. Strict CI and OTA both pin this value and must pass before claiming T0 success. T1/T2 device and vehicle checks remain pending.

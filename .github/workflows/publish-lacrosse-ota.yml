@@ -8,6 +8,8 @@ on:
       - ".github/workflows/verify-r56-source.yml"
       - "r56-build/maintenance/ota-release.*"
       - "r56-build/maintenance/R58*.patch.bz2"
+      - "r56-build/maintenance/r58.5.5/**"
+      - "r56-build/maintenance/r58.5.6/**"
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -77,7 +79,7 @@ jobs:
               digest.update(relative.encode() + b"\0" + sha256(content).digest() + b"\n")
           actual = digest.hexdigest()
           print(f"Verified OTA source: files={len(files)} tree_sha256={actual}")
-          if len(files) != 850 or actual != "3b704fb8f83ba3c6f354291131be4fbcb9e9b2646e059138a5e0e72863864a7e":
+          if len(files) != 852 or actual != "909a93ee1c21acc014515dbe35d5c222e148269ff19828e833c6624abc8be30c":
               raise SystemExit("Unexpected OTA source fingerprint")
           PY
           bzip2 -dc "$GITHUB_WORKSPACE/kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
