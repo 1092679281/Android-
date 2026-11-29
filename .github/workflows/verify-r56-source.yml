@@ -942,24 +942,26 @@ jobs:
           source = path.read_text(encoding="utf-8")
           replacements = (
               (
-                  "        if (desiredNight != night || desiredWallpaperVisible != wallpaperVisible ||\n"
-                  "            desiredWallpaperStyleValue != wallpaperStyleValue || desiredAlbumArtVisible != albumArtVisible\n"
-                  "        ) {",
-                  "        if (desiredNight != night ||\n"
-                  "            desiredWallpaperVisible != wallpaperVisible ||\n"
-                  "            desiredWallpaperStyleValue != wallpaperStyleValue ||\n"
-                  "            desiredAlbumArtVisible != albumArtVisible\n"
-                  "        ) {",
+                  "        if (desiredNight != night || desiredWallpaperVisible != wallpaperVisible ||\\n"
+                  "            desiredWallpaperStyleValue != wallpaperStyleValue || desiredAlbumArtVisible != albumArtVisible\\n"
+                  "        ) return true",
+                  "        if (desiredNight != night ||\\n"
+                  "            desiredWallpaperVisible != wallpaperVisible ||\\n"
+                  "            desiredWallpaperStyleValue != wallpaperStyleValue ||\\n"
+                  "            desiredAlbumArtVisible != albumArtVisible\\n"
+                  "        ) {\\n"
+                  "            return true\\n"
+                  "        }",
               ),
               (
-                  "        if (pageChanged || nightNow != night || wallpaperNow != wallpaperVisible ||\n"
-                  "            wallpaperStyleNow != wallpaperStyleValue || albumArtNow != albumArtVisible\n"
+                  "        if (pageChanged || nightNow != night || wallpaperNow != wallpaperVisible ||\\n"
+                  "            wallpaperStyleNow != wallpaperStyleValue || albumArtNow != albumArtVisible\\n"
                   "        ) {",
-                  "        if (pageChanged ||\n"
-                  "            nightNow != night ||\n"
-                  "            wallpaperNow != wallpaperVisible ||\n"
-                  "            wallpaperStyleNow != wallpaperStyleValue ||\n"
-                  "            albumArtNow != albumArtVisible\n"
+                  "        if (pageChanged ||\\n"
+                  "            nightNow != night ||\\n"
+                  "            wallpaperNow != wallpaperVisible ||\\n"
+                  "            wallpaperStyleNow != wallpaperStyleValue ||\\n"
+                  "            albumArtNow != albumArtVisible\\n"
                   "        ) {",
               ),
           )
