@@ -277,6 +277,16 @@ Patch: `r56-build/maintenance/R58.5.4-terminal-mfi-autoconnect-block.patch.bz2`
 - 正式 Release Secrets / `OTA_SIGNER_SHA256` 是否已配置，GitHub 普通仓库接口无法确认；未运行正式签名发布，不生成/轮换密钥，不发布 Release。
 - Phase 2b 开始前，Phase 2a 的 T0 CI/OTA 演练已通过；T1/T2 实车回归与授权 MFi 验证仍待完成。
 
+## R58.5.9 Phase 2b — T0 Android CI 与 OTA 演练通过（2026-11-29）
+
+- 候选提交：`0f09aef8dddbb60e5ec5afb3d4b247d7fda9baca`。
+- [Android CI 46226342429](https://github.com/1092679281/Android-/actions/runs/46226342429) 完成且成功：R56 精确重建、R57 至 R58.5.9 补丁应用、严格依赖校验、两种 Debug 变体单测与 Lint、两种 Release/R8 构建、Android 17 两变体安装启动检查均通过。
+- CI 源码、Debug APK 与测试报告：[artifact 15296940223](https://github.com/1092679281/Android-/actions/runs/46226342429/artifacts/15296940223)。这是验证候选产物，不是正式签名发布包。
+- [OTA 演练 46226342427](https://github.com/1092679281/Android-/actions/runs/46226342427) 完成且成功。Android 17 上 Standard 包从 versionCode 1450000 / versionName 0.1.45 更新到 versionCode 1460000 / versionName 0.1.46；更新前后 app UID 为 10156，firstInstallTime 保持 `2026-11-29 05:13:42`，签名摘要标识保持 `1f02f5a8`，POST_NOTIFICATIONS 仍为 granted。证据：[OTA rehearsal artifact 15296359776](https://github.com/1092679281/Android-/actions/runs/46226342427/artifacts/15296359776)。
+- OTA 使用同一临时 rehearsal key，证明同签名 APK 的覆盖安装机制与本轮模拟器数据/权限保留；不证明旧用户 R58.5 Debug 证书可兼容，也不证明正式 Release keystore 已配置。
+- workflow 中正式签名 OTA 包构建/上传步骤按 PR 演练设计跳过；未发布正式包，未创建或轮换签名密钥。
+- Phase 2b 的 T0 自动化验证通过。T1/T2 实车回归、真实 MFi 授权设备验证、不同 Android OEM/车机组合仍未完成。
+
 ## R58.5.9 Phase 2b — EndpointResolver candidate (2026-11-29)
 
 - 基于 Phase 2a T0 通过的 856 文件源码指纹 `db072a03c4444035b99e3aec0291ad47982ab899520e8ac8e079953b98418a3b`。
