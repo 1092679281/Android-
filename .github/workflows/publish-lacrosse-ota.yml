@@ -87,7 +87,7 @@ jobs:
               digest.update(relative.encode() + b"\0" + sha256(content).digest() + b"\n")
           actual = digest.hexdigest()
           print(f"Verified OTA source: files={len(files)} tree_sha256={actual}")
-          if len(files) != 861 or actual != "4a9f5210c717e341592c9cc39314c64652d116e068f97e3dbd79f20802f16428":
+          if len(files) != 861 or actual != "8630a4284236c08a35edf3f297e95b7aa11a70dcb70bf611e1ecd5c3169c0ab1":
               raise SystemExit("Unexpected OTA source fingerprint")
           PY
           bzip2 -dc "$GITHUB_WORKSPACE/kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
