@@ -14,6 +14,7 @@ on:
       - "r56-build/maintenance/r58.5.8/**"
       - "r56-build/maintenance/r58.5.9/**"
       - "r56-build/maintenance/r58.5.10/**"
+      - "r56-build/maintenance/r58.5.11/**"
   push:
     tags: ['v*']
   workflow_dispatch:
