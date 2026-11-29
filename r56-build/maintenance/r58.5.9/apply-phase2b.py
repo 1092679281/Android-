@@ -53,8 +53,8 @@ for old, new in replacements.items():
 if source.count("preferEndpoint(") != 5:
     raise SystemExit(f"Expected five preferEndpoint call sites, found {source.count('preferEndpoint(')}")
 source = source.replace("preferEndpoint(", "endpointResolver.preferEndpoint(")
-if "CtrlInviteGate" in source:
-    raise SystemExit("CtrlInviteGate must move out of SessionController")
+if "import com.mcarplay.app.net.CtrlInviteGate" in source or "CtrlInviteGate.decide(" in source:
+    raise SystemExit("CtrlInviteGate decision logic must move out of SessionController")
 
 source = source.replace(
     "import com.mcarplay.app.net.EndpointHosts\n",
