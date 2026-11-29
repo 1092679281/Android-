@@ -240,3 +240,12 @@ Patch: `r56-build/maintenance/R58.5.4-terminal-mfi-autoconnect-block.patch.bz2`
 - Verified build artifact: [candidate source and Standard/Remote Debug APKs 15291285687](https://github.com/1092679281/Android-/actions/runs/46212572796/artifacts/15291285687). This is a CI candidate artifact, not a persistent-production-signed release.
 - This proves same-signer in-place update mechanics with a disposable CI rehearsal key. It does **not** prove compatibility with the user's previously installed R58.5 Debug APK certificate. The production release-signing job is intentionally skipped on PRs; fixed production secrets/certificate continuity must be configured and verified before public OTA release.
 - Phase 1a and 1b T0 checks are complete. Phase 1c cleanup unification, subsequent extraction phases, T1/T2 vehicle regression, authorized MFi validation and physical-device Bluetooth/media behavior remain outstanding.
+
+
+## R58.5.7 Phase 1c unified attempt-end candidate (2026-11-29)
+
+- Adds AttemptEndCoordinator and AttemptEndCoordinatorTest; applies one ordered Attempt cleanup plan to retireSession() / round reset, VideoSender.onEnded / receiver end, and disconnect() / terminal stop.
+- The round-reset and terminal attempt-resource list retains the existing order and options. Terminal disconnect still quiesces the video socket, performs iPhone-ordered AirPlay TEARDOWN, then closes the client/sender in the existing asynchronous ConnectionSession teardown.
+- Receiver-ended cleanup retains the old sender identity guard immediately after releasing that sender's Wi-Fi lock. It does not stop AudioSender or close AirPlayClient; it preserves screen-monitor, dimmer, physical-screen, shell-network and audio-teardown accounting order.
+- Bluetooth detach is deliberately not an Attempt step; it remains only in terminal ConnectionSession teardown. ROUND_RESET cannot detach BT.
+- Candidate source tree: 854 files, SHA-256 a32b06fe44309e2109b8855d0d2b0e09fba3bfcc1c4190d91e318682fabb31a8. T0 Android CI and OTA are pending; do not treat this as validated until both succeed.
