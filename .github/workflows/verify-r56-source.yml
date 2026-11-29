@@ -777,10 +777,10 @@ jobs:
         run: |
           set -euo pipefail
           archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.10/R58.5.10-car-wifi-joiner.patch.bz2"
-          echo "7876c4268226904327dc24c430ee0335a30a740e184084d7c391caac2e91b48c  $archive" | sha256sum --check
+          echo "2766e4010ca8a4a808e6b42f5fbacdb879ab528532b3d59b6d0ab416c41e40a5  $archive" | sha256sum --check
           patch="$RUNNER_TEMP/R58.5.10-car-wifi-joiner.patch"
           bzip2 -dc "$archive" > "$patch"
-          echo "1ea3f4979d8adaa6bdce4c8f9df67af83ace122de3baf2feae682bb7633770aa  $patch" | sha256sum --check
+          echo "a3ec8c1720a678cde740b8e437f27dadd29ccb5fb3ba709417a4eabb0cf76ae3  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
