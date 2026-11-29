@@ -936,6 +936,41 @@ jobs:
           echo "2980b554588d426652089afcd85895da813691a7be3f90acc8a249e41ae2f448  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("app/src/main/java/com/mcarplay/app/video/ProjectedDashboardRenderer.kt")
+          source = path.read_text(encoding="utf-8")
+          replacements = (
+              (
+                  "        if (desiredNight != night || desiredWallpaperVisible != wallpaperVisible ||\\n"
+                  "            desiredWallpaperStyleValue != wallpaperStyleValue || desiredAlbumArtVisible != albumArtVisible\\n"
+                  "        ) {",
+                  "        if (desiredNight != night ||\\n"
+                  "            desiredWallpaperVisible != wallpaperVisible ||\\n"
+                  "            desiredWallpaperStyleValue != wallpaperStyleValue ||\\n"
+                  "            desiredAlbumArtVisible != albumArtVisible\\n"
+                  "        ) {",
+              ),
+              (
+                  "        if (pageChanged || nightNow != night || wallpaperNow != wallpaperVisible ||\\n"
+                  "            wallpaperStyleNow != wallpaperStyleValue || albumArtNow != albumArtVisible\\n"
+                  "        ) {",
+                  "        if (pageChanged ||\\n"
+                  "            nightNow != night ||\\n"
+                  "            wallpaperNow != wallpaperVisible ||\\n"
+                  "            wallpaperStyleNow != wallpaperStyleValue ||\\n"
+                  "            albumArtNow != albumArtVisible\\n"
+                  "        ) {",
+              ),
+          )
+          for old, new in replacements:
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected one unformatted condition; found {count}")
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding="utf-8")
+          print("R58.5.12 renderer formatting normalization applied")
+          PY
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5.12-diagnostic-source.zip" . \
             -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
