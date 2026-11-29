@@ -248,4 +248,4 @@ Patch: `r56-build/maintenance/R58.5.4-terminal-mfi-autoconnect-block.patch.bz2`
 - The round-reset and terminal attempt-resource list retains the existing order and options. Terminal disconnect still quiesces the video socket, performs iPhone-ordered AirPlay TEARDOWN, then closes the client/sender in the existing asynchronous ConnectionSession teardown.
 - Receiver-ended cleanup retains the old sender identity guard immediately after releasing that sender's Wi-Fi lock. It does not stop AudioSender or close AirPlayClient; it preserves screen-monitor, dimmer, physical-screen, shell-network and audio-teardown accounting order.
 - Bluetooth detach is deliberately not an Attempt step; it remains only in terminal ConnectionSession teardown. ROUND_RESET cannot detach BT.
-- Candidate source tree: 854 files, SHA-256 a32b06fe44309e2109b8855d0d2b0e09fba3bfcc1c4190d91e318682fabb31a8. T0 Android CI and OTA are pending; do not treat this as validated until both succeed.
+- Candidate source tree: 854 files, SHA-256 b05aa9fd072f16377246c111a406e3f0e87108106fd79a08e3ccf8cc44dfb028. T0 Android CI and OTA are pending; do not treat this as validated until both succeed.
