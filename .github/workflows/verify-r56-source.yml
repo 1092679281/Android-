@@ -927,7 +927,7 @@ jobs:
           set -euo pipefail
           patch_dir="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.12"
           archive_b64="$patch_dir/R58.5.12-ios-glass-ui.patch.bz2.b64"
-          echo "866107dce844d8860ae2ca64d663b3bab78b379d43459df47884eeead714d3c0  $archive_b64" | sha256sum --check
+          echo "c547640fb502f84039d19c107814fc4206a528f45d79ef41fdf1d8c65fedcac9  $archive_b64" | sha256sum --check
           archive="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch.bz2"
           base64 --decode "$archive_b64" > "$archive"
           echo "6a564af5c321e0ce99d36bb5d4593bdc49ab0a3620ba72962b2aadb7dbb2dbf9  $archive" | sha256sum --check
