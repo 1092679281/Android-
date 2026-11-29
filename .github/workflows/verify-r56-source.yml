@@ -2,7 +2,7 @@ name: Reconstruct and validate R56 plus maintenance candidates
 
 on:
   push:
-    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity]
+    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity, feat/ios-glass-ui-r58.5.12]
     paths:
       - "r56-build/**"
       - ".github/workflows/verify-r56-source.yml"
