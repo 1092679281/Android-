@@ -777,10 +777,10 @@ jobs:
         run: |
           set -euo pipefail
           archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.10/R58.5.10-car-wifi-joiner.patch.bz2"
-          echo "2766e4010ca8a4a808e6b42f5fbacdb879ab528532b3d59b6d0ab416c41e40a5  $archive" | sha256sum --check
+          echo "8950139389927358a6b80aa01a558b43fb955757b62f91855ad7a826dd8307c1  $archive" | sha256sum --check
           patch="$RUNNER_TEMP/R58.5.10-car-wifi-joiner.patch"
           bzip2 -dc "$archive" > "$patch"
-          echo "a3ec8c1720a678cde740b8e437f27dadd29ccb5fb3ba709417a4eabb0cf76ae3  $patch" | sha256sum --check
+          echo "dace9e7fed47bd8598b9356a770dca927529578f4b16625eb7fc9082077992e9  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
@@ -810,7 +810,7 @@ jobs:
               digest.update(relative.encode("utf-8") + bytes([0]) + sha256(content).digest() + bytes([10]))
           actual = digest.hexdigest()
           print(f"R58.5.10 candidate: files={len(files)} tree_sha256={actual}")
-          if len(files) != 859 or actual != "0000000000000000000000000000000000000000000000000000000000000000":
+          if len(files) != 861 or actual != "0000000000000000000000000000000000000000000000000000000000000000":
               raise SystemExit("R58.5.10 canonical source fingerprint mismatch")
           PY
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip" . \
