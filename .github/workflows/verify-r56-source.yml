@@ -926,11 +926,11 @@ jobs:
           set -euo pipefail
           payload="$GITHUB_WORKSPACE/r56-build/maintenance/r58.5.12"
           archive="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch.bz2"
-          cat "$payload/patch.b64.part00" "$payload/patch.b64.part01a" "$payload/patch.b64.part01b" "$payload/patch.b64.part02" "$payload/patch.b64.part03" "$payload/patch.b64.part04" "$payload/patch.b64.part05" | base64 --decode > "$archive"
-          echo "c5d28a5a2fbe33ab801eb45460c0decf5039fe1f68110e6558e5ed16a1d52ed0  $archive" | sha256sum --check
+          cat "$payload/patch.b64.part00" "$payload/patch.b64.part01" "$payload/patch.b64.part02" "$payload/patch.b64.part03" "$payload/patch.b64.part04" "$payload/patch.b64.part05" | base64 --decode > "$archive"
+          echo "6b35e32206553b36bf784405d464eb791b9790d39c5acbcf778609e427d0aa24  $archive" | sha256sum --check
           patch="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch"
           bzip2 -dc "$archive" > "$patch"
-          echo "1a9e40d3eab53c1c8e9f369a11cd0ed607fbf6306eca090c94a2b8581979e49e  $patch" | sha256sum --check
+          echo "3151e6c17d018de5af68307e4d3ed08b66ea00cd1c6c5d88a886aff5ba91a523  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
