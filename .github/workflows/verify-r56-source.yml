@@ -7,7 +7,7 @@ on:
       - "r56-build/**"
       - ".github/workflows/verify-r56-source.yml"
   pull_request:
-    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity]
+    branches: [maintenance/r56-source-of-truth, maintenance/r58.5-lifecycle-and-identity, maintenance/r58.5.12-ios-ui]
     paths:
       - "r56-build/**"
       - ".github/workflows/verify-r56-source.yml"
@@ -926,8 +926,7 @@ jobs:
         run: |
           set -euo pipefail
           patch_dir="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.12"
-          archive_b64="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch.bz2.b64"
-          cat "$patch_dir"/R58.5.12-ios-glass-ui.patch.bz2.b64.part0{0,1,2,3,4,5,6,7,8} > "$archive_b64"
+          archive_b64="$patch_dir/R58.5.12-ios-glass-ui.patch.bz2.b64"
           echo "866107dce844d8860ae2ca64d663b3bab78b379d43459df47884eeead714d3c0  $archive_b64" | sha256sum --check
           archive="$RUNNER_TEMP/R58.5.12-ios-glass-ui.patch.bz2"
           base64 --decode "$archive_b64" > "$archive"
