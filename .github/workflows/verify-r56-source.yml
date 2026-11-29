@@ -1047,10 +1047,10 @@ jobs:
         run: |
           set -euo pipefail
           archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/phase-2c5/phase-2c5-known-wifi-handoff.patch.bz2"
-          echo "5e2ef085c8736c4d3ca0d3193d3d1e74957782200eed500819866365d2134e5c  $archive" | sha256sum --check
+          echo "7dff669d74d461bf43b4eaa70b23a0da8124d08f0f2cfbe40171d1aee93244bf  $archive" | sha256sum --check
           patch="$RUNNER_TEMP/phase-2c5-known-wifi-handoff.patch"
           bzip2 -dc "$archive" > "$patch"
-          echo "ffd4329eac49e7817eb7856203800b3c8dd038eecb7363b8479f0bc569688d6a  $patch" | sha256sum --check
+          echo "3c547ff60ac0dcedc659e339d842306ef77ee2b8beabbcaab262cf9b662a7b31  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
@@ -1096,7 +1096,7 @@ jobs:
               archive_count, archive_hash = tree_digest(Path(temporary))
           print(f"Phase 2c.5 candidate: files={source_count} tree_sha256={source_hash}")
           print(f"Phase 2c.5 OTA archive: files={archive_count} tree_sha256={archive_hash}")
-          if source_count != 861 or source_hash != "8630a4284236c08a35edf3f297e95b7aa11a70dcb70bf611e1ecd5c3169c0ab1" or archive_count != source_count or archive_hash != source_hash:
+          if source_count != 861 or source_hash != "cb3df838320237e00c500aa28131422626960ace8ea65827528f83fd8b8c2760" or archive_count != source_count or archive_hash != source_hash:
               raise SystemExit("Phase 2c.5 source and OTA archive do not match")
           PY
 
