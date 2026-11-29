@@ -917,9 +917,70 @@ jobs:
               raise SystemExit("R58.5.11 source and OTA archive do not match")
           PY
 
+      - name: Apply Phase 2c.3 specifier fallback and cleanup
+        id: phase2c3
+        if: ${{ steps.r58511.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/r44-baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/phase-2c3/phase-2c3-specifier-fallback.patch.bz2"
+          echo "dbd78fdaedf4336e079e74b27a2ea19619e22600066fd92a3b7fef3c8dd6ebbc  $archive" | sha256sum --check
+          patch="$RUNNER_TEMP/phase-2c3-specifier-fallback.patch"
+          bzip2 -dc "$archive" > "$patch"
+          echo "7bc4336f5be0ee4a29f1504f33e5e939a2197457ac5cf1b7cf27d72e66e3cfe3  $patch" | sha256sum --check
+          git apply --check "$patch"
+          git apply "$patch"
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
+          zip -qr "$RUNNER_TEMP/mcarplay-phase-2c3-diagnostic-source.zip" . \
+            -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessCheck --rerun-tasks
+          candidate_zip="$RUNNER_TEMP/mcarplay-R58.5-0.1.45-candidate-source.zip"
+          rm -f "$candidate_zip"
+          zip -qr "$candidate_zip" . \
+            -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+          python3 - "$candidate_zip" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from zipfile import ZipFile
+          import sys
+
+          ignored = {".git", ".gradle", "build", "__pycache__"}
+
+          def tree_digest(root):
+              files = sorted(
+                  path for path in root.rglob("*")
+                  if path.is_file()
+                  and not ignored.intersection(path.relative_to(root).parts)
+                  and path.relative_to(root).as_posix() != "gradle/verification-metadata.xml"
+              )
+              digest = sha256()
+              for path in files:
+                  relative = path.relative_to(root).as_posix()
+                  content = path.read_bytes()
+                  if relative == "app/src/main/java/com/mcarplay/app/SessionController.kt":
+                      content = content.replace(
+                          b"if (!isDisconnecting() &&\n                                        !connectCancelled &&",
+                          b"if (!isDisconnecting() && !connectCancelled &&",
+                      )
+                  digest.update(relative.encode("utf-8") + bytes([0]) + sha256(content).digest() + bytes([10]))
+              return len(files), digest.hexdigest()
+
+          source_count, source_hash = tree_digest(Path.cwd())
+          with TemporaryDirectory() as temporary:
+              with ZipFile(sys.argv[1]) as archive:
+                  archive.extractall(temporary)
+              archive_count, archive_hash = tree_digest(Path(temporary))
+          print(f"Phase 2c.3 candidate: files={source_count} tree_sha256={source_hash}")
+          print(f"Phase 2c.3 OTA archive: files={archive_count} tree_sha256={archive_hash}")
+          if source_count != 861 or source_hash != "e5373357392b19d51bdb7c44018572ca46e66be68eaadb71c7e7c5b93f15eab2" or archive_count != source_count or archive_hash != source_hash:
+              raise SystemExit("Phase 2c.3 source and OTA archive do not match")
+          PY
+
       - name: Verify pinned Gradle dependency checksums before Android build
         id: dependency_checksums
-        if: ${{ steps.r58511.outcome == 'success' }}
+        if: ${{ steps.phase2c3.outcome == 'success' }}
         working-directory: ${{ runner.temp }}/r44-baseline
         shell: bash
         run: |
@@ -1049,6 +1110,7 @@ jobs:
             ${{ runner.temp }}/mcarplay-R58.5.9-diagnostic-source.zip
             ${{ runner.temp }}/mcarplay-R58.5.10-diagnostic-source.zip
             ${{ runner.temp }}/mcarplay-R58.5.11-diagnostic-source.zip
+            ${{ runner.temp }}/mcarplay-phase-2c3-diagnostic-source.zip
             ${{ runner.temp }}/r58-apk-verification.txt
             ${{ runner.temp }}/Android-17-*.txt
             ${{ runner.temp }}/Android-17-emulator.log
