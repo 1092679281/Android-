@@ -776,10 +776,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.10/R58.5.10-car-wifi-joiner.patch"
-          echo "ca74362428cc502ef02fc0ffb65ca7c48f62f0c69de98d636d2f19e75e1f2d25  $archive" | sha256sum --check
+          archive="$GITHUB_WORKSPACE/kit/r56-build/maintenance/r58.5.10/R58.5.10-car-wifi-joiner.patch.bz2"
+          echo "737049ef7b7e94ef996f954abe296dd53b20358e5c3fd23390a75a2fb2b94f76  $archive" | sha256sum --check
           patch="$RUNNER_TEMP/R58.5.10-car-wifi-joiner.patch"
-          cp "$archive" "$patch"
+          bzip2 -dc "$archive" > "$patch"
           echo "ca74362428cc502ef02fc0ffb65ca7c48f62f0c69de98d636d2f19e75e1f2d25  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
