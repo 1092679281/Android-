@@ -17,7 +17,7 @@ No iAP2, MFi, AirPlay, media, package identity, signing, or release behavior is 
 
 ## Integrity
 
-- Uncompressed patch SHA-256: `a3ec8c1720a678cde740b8e437f27dadd29ccb5fb3ba709417a4eabb0cf76ae3`
-- Compressed patch SHA-256: `2766e4010ca8a4a808e6b42f5fbacdb879ab528532b3d59b6d0ab416c41e40a5`
+- Uncompressed patch SHA-256: `dace9e7fed47bd8598b9356a770dca927529578f4b16625eb7fc9082077992e9`
+- Compressed patch SHA-256: `8950139389927358a6b80aa01a558b43fb955757b62f91855ad7a826dd8307c1`
 
 The CI workflow verifies both digests, applies the patch with `git apply --check`, runs Spotless, and enforces a canonical source-tree fingerprint before Android tests/builds. T0 is pending until that run succeeds. T1/T2 device and vehicle validation remain separate.
