@@ -71,10 +71,11 @@ class EndpointResolverTest {
         )
         val refreshed = resolver(endpointInfo = info).enrichEndpointFromBrowser(original, "test")
 
-        assertEquals(listOf("10.0.0.2", "fe80::1%wlan0"), refreshed?.ipAddresses)
-        assertEquals(7100, refreshed?.airPlayPort)
-        assertFalse(requireNotNull(refreshed).portIsFallback)
-        assertEquals("280.1", refreshed.sourceVersion)
+        val result = requireNotNull(refreshed)
+        assertEquals(listOf("10.0.0.2", "fe80::1%wlan0"), result.ipAddresses)
+        assertEquals(7100, result.airPlayPort)
+        assertFalse(result.portIsFallback)
+        assertEquals("280.1", result.sourceVersion)
     }
 
     @Test
