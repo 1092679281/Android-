@@ -122,8 +122,10 @@ wrapper = """    /** Bind the invite wait to the advertiser and verified evidenc
 """
 source = source.replace(wrapper_anchor, wrapper + wrapper_anchor, 1)
 
-if "mergeBrowserEndpoint(" in source or "enrichEndpointFromBrowser(" in source or "resolveEndpointHost(" in source:
-    raise SystemExit("An old endpoint helper call remains")
+for method in ("mergeBrowserEndpoint", "enrichEndpointFromBrowser", "resolveEndpointHost"):
+    without_adapter_calls = source.replace("endpointResolver." + method + "(", "")
+    if method + "(" in without_adapter_calls:
+        raise SystemExit("An old " + method + " helper call remains")
 if "txtValue(" in source:
     raise SystemExit("An old TXT helper call remains")
 if source.count("endpointResolver.preferEndpoint(") != 5:

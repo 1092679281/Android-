@@ -146,7 +146,7 @@ class EndpointResolverTest {
         val allowed =
             resolver(
                 awaitEndpoint = { null },
-                gatewayCandidates = { listOf("fe80::1%wlan0", "192.168.43.1") },
+                gatewayCandidates = { EndpointHosts.gatewayCandidates(listOf("fe80::1%wlan0", "192.168.43.1")) },
             ).resolveEndpointHost(original, "test", allowGatewayFallback = true, waitMillis = 0)
 
         assertEquals("192.168.43.1", allowed.ipAddresses.first())
