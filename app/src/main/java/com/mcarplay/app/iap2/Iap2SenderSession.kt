@@ -482,7 +482,6 @@ class Iap2SenderSession internal constructor(
             reached(ConnectionMilestone.IAP2_AUTHENTICATED)
         }
 
-
         // ---- 设备状态问候（须紧跟 0xAA05：车机据此判定 accessory 就绪）----
         sendDeviceStateGreetings()
 
