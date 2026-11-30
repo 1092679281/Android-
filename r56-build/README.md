@@ -73,6 +73,9 @@ for name in R58.5-cockpit-0.1.46.patch R58.5-xiaomi-lacrosse-0.1.47.patch; do
   git apply --check "$patch"
   git apply "$patch"
 done
+fix="$kit/r56-build/maintenance/R58.5-cockpit-mfi-retry-stop.patch.bz2"
+bzip2 -dc "$fix" | git apply --check -
+bzip2 -dc "$fix" | git apply -
 bzip2 -dc "$kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
 ./gradlew --dependency-verification strict spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug
 ```
@@ -85,5 +88,7 @@ bzip2 -dc "$kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2
 声音的自动匹配优先复用小米车联原生音频或本次进程已有的音频采集授权。选定「蓝牙断开后保留投屏」
 时，该设置只对已经完成 Wi-Fi 交接且正在投屏的会话生效。画质页显示当前会话的目标帧率和缩放，君越相关
 布局沿用接收端自报 GM E2LB 及有效通告尺寸的判断。两台目标设备仍需联动验证。
+
+当车机返回的 MFi 挑战签名无法验证时，连接会提示缺少授权验证器或签名验证失败，随后结束本轮会话。应用按车机暂停蓝牙唤醒和小米车联自动重试，仍可手动发起连接。车机实际连接仍需要集成获授权的 MFi 验证器和信任材料。
 
 该分支供界面预览与测试。覆盖升级需要与目标手机原 APK 相同的签名证书。正式 OTA 继续使用上一节的签名流程。
