@@ -44,6 +44,19 @@ internal fun interface MfiAuthenticationVerifier {
                 }
             }
 
+        /** Compatibility verifier for auth-before-identification order (0xAA00..0xAA05 precedes 0x1D00..0x1D02). */
+        val PRE_IDENTIFICATION_COMPATIBILITY =
+            MfiAuthenticationVerifier { certificateContainer, _, challenge, signature ->
+                val cert = MfiParameterEvidence.inspectNonEmptyParameter(certificateContainer, expectedParameterId = 0)
+                when {
+                    !cert.valid || cert.value == null ->
+                        MfiVerificationResult.CERTIFICATE_REJECTED
+                    challenge.isEmpty() || signature.size < MIN_SIGNATURE_BYTES || signature.all { it == 0.toByte() } ->
+                        MfiVerificationResult.SIGNATURE_REJECTED
+                    else -> MfiVerificationResult.COMPATIBILITY_ACCEPTED
+                }
+            }
+
         val UNAVAILABLE =
             MfiAuthenticationVerifier { _, _, _, _ ->
                 MfiVerificationResult.TRUST_MATERIAL_UNAVAILABLE
