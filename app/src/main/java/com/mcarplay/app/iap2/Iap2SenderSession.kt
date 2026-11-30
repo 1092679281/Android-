@@ -1152,7 +1152,12 @@ class Iap2SenderSession internal constructor(
         send(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED)
         bringup.onAuthSignalSent()
         if (mfiEvidence == MfiChallengeEvidence.COMPATIBILITY_STRUCTURAL) {
-            val ordering = if (identification == null) "auth-first test-only" else "structurally valid 0xaa01/0xaa03; Apple MFi root CA unverified"
+            val ordering =
+                if (identification == null) {
+                    "auth-first test-only"
+                } else {
+                    "structurally valid 0xaa01/0xaa03; Apple MFi root CA unverified"
+                }
             log("iap2 tx=0xaa05 compatibility signal ($ordering)")
         } else {
             log("iap2 tx=0xaa05; MFi certificate chain and challenge signature verified")
