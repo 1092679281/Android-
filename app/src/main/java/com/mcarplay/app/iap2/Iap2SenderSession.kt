@@ -350,16 +350,17 @@ class Iap2SenderSession internal constructor(
         bringup.onLinkReady()
         reached(ConnectionMilestone.BT_LINK)
 
-        val eaProtocols =
-            if (authenticateBeforeIdentificationForTestOnly) {
-                log("iap2 TEST-ONLY：先 MFi 认证（0xAA00..0xAA05），再 Identification（0x1D00..0x1D02）")
-                authenticateMfi(deadline, identification = null)
-                identifyReceiver(deadline).eaProtocols
-            } else {
-                val identification = identifyReceiver(deadline)
-                authenticateMfi(deadline, identification)
-                identification.eaProtocols
-            }
+        val mfiEvidence: MfiChallengeEvidence
+        val eaProtocols: List<Pair<Int, String>>
+        if (authenticateBeforeIdentificationForTestOnly) {
+            log("iap2 TEST-ONLY：先 MFi 认证（0xAA00..0xAA05），再 Identification（0x1D00..0x1D02）")
+            mfiEvidence = authenticateMfi(deadline, identification = null)
+            eaProtocols = identifyReceiver(deadline).eaProtocols
+        } else {
+            val identification = identifyReceiver(deadline)
+            mfiEvidence = authenticateMfi(deadline, identification)
+            eaProtocols = identification.eaProtocols
+        }
 
         // ---- 设备状态问候（默认顺序紧跟 0xAA05；auth-first 测试路径在 0x1D02 后发送）----
         sendDeviceStateGreetings()
@@ -1100,7 +1101,7 @@ class Iap2SenderSession internal constructor(
     private fun authenticateMfi(
         deadline: Long,
         identification: IdentificationResult?,
-    ) {
+    ): MfiChallengeEvidence {
         send(Iap2MessageIds.MFI_REQUEST_CERTIFICATE)
         val certificate = expect(Iap2MessageIds.MFI_CERTIFICATE, deadline)
         val certificateEvidence = MfiParameterEvidence.inspectNonEmptyParameter(certificate.body, expectedParameterId = 0)
@@ -1162,6 +1163,7 @@ class Iap2SenderSession internal constructor(
             log("iap2 tx=0xaa05; MFi certificate chain and challenge signature verified")
         }
         reached(ConnectionMilestone.IAP2_AUTHENTICATED)
+        return mfiEvidence
     }
 
     private fun runMfiChallenge(
