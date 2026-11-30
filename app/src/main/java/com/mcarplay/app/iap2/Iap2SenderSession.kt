@@ -102,6 +102,8 @@ class Iap2SenderSession internal constructor(
     private val experimentalE2lbDualGroup: Boolean = false,
     /** Production defaults to structural compatibility; strict callers/tests may inject UNAVAILABLE or a custom verifier. */
     private val mfiVerifier: MfiAuthenticationVerifier = MfiAuthenticationVerifier.STRUCTURAL_COMPATIBILITY,
+    /** Test-only protocol-order override; never sourced from the E2LB dual-group preference. */
+    private val authenticateBeforeIdentificationForTestOnly: Boolean = false,
 ) {
     /** 从 0x5703 + 0x4301 解析出的接收端信息。 */
     data class CarPlayEndpoint(
@@ -159,7 +161,7 @@ class Iap2SenderSession internal constructor(
     }
 
     private val parser = Iap2Csm.Parser()
-    private val bringup = CarPlayBringupState(authenticateBeforeIdentification = experimentalE2lbDualGroup)
+    private val bringup = CarPlayBringupState(authenticateBeforeIdentification = authenticateBeforeIdentificationForTestOnly)
 
     /** 链路终止原因（由 Iap2LinkChannel 填充），用于在上层记录有界重建的触发点。 */
     val linkTerminationReason: String?
@@ -348,141 +350,18 @@ class Iap2SenderSession internal constructor(
         bringup.onLinkReady()
         reached(ConnectionMilestone.BT_LINK)
 
-        val eaProtocols: List<Pair<Int, String>>
-        val mfiEvidence: MfiChallengeEvidence
-        if (experimentalE2lbDualGroup) {
-            log("iap2 E2LB 实验模式：先 MFi 认证（0xAA00..0xAA05），再 Identification（0x1D00..0x1D02）")
-            send(Iap2MessageIds.MFI_REQUEST_CERTIFICATE)
-            val certificate = expect(Iap2MessageIds.MFI_CERTIFICATE, deadline)
-            val certificateEvidence = MfiParameterEvidence.inspectNonEmptyParameter(certificate.body, expectedParameterId = 0)
-            if (!certificateEvidence.valid || certificateEvidence.value == null) {
-                log("iap2 rx=0xaa01 certificate TLV invalid reason=${certificateEvidence.reason}")
-                bringup.onMfiEvidence(MfiChallengeEvidence.MALFORMED_RESPONSE, channel.isAlive)
-                throw IOException("MFi certificate response has malformed parameter 0: ${certificateEvidence.reason}")
-            }
-            log("iap2 rx=0xaa01 certificate TLV structurally valid bytes=${certificateEvidence.valueBytes}; trust pending")
-            val activeVerifier =
-                if (mfiVerifier === MfiAuthenticationVerifier.STRUCTURAL_COMPATIBILITY) {
-                    MfiAuthenticationVerifier.PRE_IDENTIFICATION_COMPATIBILITY
-                } else {
-                    mfiVerifier
-                }
-            mfiEvidence =
-                runMfiChallenge(
-                    deadline,
-                    certificateBytes = certificate.body.copyOf(),
-                    receiverIdentification = ByteArray(0),
-                    prefer20First = false,
-                    receiverKey = null,
-                    pinnedLength = null,
-                    verifier = activeVerifier,
-                )
-            val mfiAction = bringup.onMfiEvidence(mfiEvidence, channel.isAlive)
-            if (mfiAction == MfiNextAction.ABORT) {
-                if (mfiEvidence == MfiChallengeEvidence.RESPONSE_UNVERIFIED ||
-                    mfiEvidence == MfiChallengeEvidence.CRYPTOGRAPHICALLY_REJECTED
-                ) {
-                    throw MfiAuthenticationBlockedException(mfiEvidence)
-                }
-                throw IOException("MFi authentication not cryptographically verified; refusing 0xaa05: " + mfiEvidence)
-            }
-            send(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED)
-            bringup.onAuthSignalSent()
-            if (mfiEvidence == MfiChallengeEvidence.COMPATIBILITY_STRUCTURAL) {
-                log("iap2 tx=0xaa05 compatibility signal (auth-first; structurally valid 0xaa01/0xaa03)")
+        val eaProtocols =
+            if (authenticateBeforeIdentificationForTestOnly) {
+                log("iap2 TEST-ONLY：先 MFi 认证（0xAA00..0xAA05），再 Identification（0x1D00..0x1D02）")
+                authenticateMfi(deadline, identification = null)
+                identifyReceiver(deadline).eaProtocols
             } else {
-                log("iap2 tx=0xaa05; MFi certificate chain and challenge signature verified")
+                val identification = identifyReceiver(deadline)
+                authenticateMfi(deadline, identification)
+                identification.eaProtocols
             }
-            reached(ConnectionMilestone.IAP2_AUTHENTICATED)
 
-            // ---- 识别（在 MFi 认证之后）----
-            send(Iap2MessageIds.START_IDENTIFICATION)
-            val identification = expect(Iap2MessageIds.IDENTIFICATION_INFORMATION, deadline)
-            logIdentification(identification)
-            if (isE2lb()) {
-                channel.enableConservativeStartup(replyToDetect = true)
-                log("BT-LINK: E2LB conservative reliable burst enabled; bounded in-place DETECT renegotiation enabled")
-            }
-            send(Iap2MessageIds.IDENTIFICATION_ACCEPTED)
-            log("iap2 tx=0x1d02 identification-accepted")
-            bringup.onIdentified()
-            reached(ConnectionMilestone.IAP2_IDENTIFIED)
-
-            eaProtocols = parseEaProtocols(identification)
-            receiverSignals = receiverSignals.copy(externalAccessoryProtocols = eaProtocols.map { it.second }.toSet())
-        } else {
-            // ---- 识别（默认路径：保持其它车机时序不变）----
-            send(Iap2MessageIds.START_IDENTIFICATION)
-            val identification = expect(Iap2MessageIds.IDENTIFICATION_INFORMATION, deadline)
-            logIdentification(identification)
-            if (isE2lb()) {
-                channel.enableConservativeStartup(replyToDetect = false)
-                log("BT-LINK: E2LB conservative reliable burst enabled; speculative DETECT marker replies disabled")
-            }
-            send(Iap2MessageIds.IDENTIFICATION_ACCEPTED)
-            log("iap2 tx=0x1d02 identification-accepted")
-            bringup.onIdentified()
-            reached(ConnectionMilestone.IAP2_IDENTIFIED)
-
-            eaProtocols = parseEaProtocols(identification)
-            receiverSignals = receiverSignals.copy(externalAccessoryProtocols = eaProtocols.map { it.second }.toSet())
-
-            // ---- MFi ----
-            val identityText = identityText(identification)
-            val legacyCar = LEGACY_RECEIVER_MARKERS.any { identityText.contains(it) }
-            if (legacyCar) {
-                log("iap2 识别为真车系（$identityText）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）")
-            }
-            send(Iap2MessageIds.MFI_REQUEST_CERTIFICATE)
-            val certificate = expect(Iap2MessageIds.MFI_CERTIFICATE, deadline)
-            val certificateEvidence = MfiParameterEvidence.inspectNonEmptyParameter(certificate.body, expectedParameterId = 0)
-            if (!certificateEvidence.valid) {
-                log("iap2 rx=0xaa01 certificate TLV invalid reason=${certificateEvidence.reason}")
-                bringup.onMfiEvidence(MfiChallengeEvidence.MALFORMED_RESPONSE, channel.isAlive)
-                throw IOException("MFi certificate response has malformed parameter 0: ${certificateEvidence.reason}")
-            }
-            if (certificateEvidence.value == null) {
-                bringup.onMfiEvidence(MfiChallengeEvidence.MALFORMED_RESPONSE, channel.isAlive)
-                throw IOException("MFi certificate parameter 0 unavailable after TLV validation")
-            }
-            log("iap2 rx=0xaa01 certificate TLV structurally valid bytes=${certificateEvidence.valueBytes}; trust pending")
-            val pinnedLength = ReceiverCompatibility.resolve(receiverSignals).pinnedMfiChallengeLength
-            mfiEvidence =
-                runMfiChallenge(
-                    deadline,
-                    certificateBytes = certificate.body.copyOf(),
-                    receiverIdentification = identification.body.copyOf(),
-                    prefer20First = legacyCar,
-                    receiverKey =
-                        if (rememberMfi &&
-                            pinnedLength == null
-                        ) {
-                            ReceiverFingerprint.handshake(receiverBinding, receiverSignals)
-                        } else {
-                            null
-                        },
-                    pinnedLength = pinnedLength,
-                )
-            val mfiAction = bringup.onMfiEvidence(mfiEvidence, channel.isAlive)
-            if (mfiAction == MfiNextAction.ABORT) {
-                if (mfiEvidence == MfiChallengeEvidence.RESPONSE_UNVERIFIED ||
-                    mfiEvidence == MfiChallengeEvidence.CRYPTOGRAPHICALLY_REJECTED
-                ) {
-                    throw MfiAuthenticationBlockedException(mfiEvidence)
-                }
-                throw IOException("MFi authentication not cryptographically verified; refusing 0xaa05: " + mfiEvidence)
-            }
-            send(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED)
-            bringup.onAuthSignalSent()
-            if (mfiEvidence == MfiChallengeEvidence.COMPATIBILITY_STRUCTURAL) {
-                log("iap2 tx=0xaa05 compatibility signal (structurally valid 0xaa01/0xaa03; Apple MFi root CA unverified)")
-            } else {
-                log("iap2 tx=0xaa05; MFi certificate chain and challenge signature verified")
-            }
-            reached(ConnectionMilestone.IAP2_AUTHENTICATED)
-        }
-
-        // ---- 设备状态问候（须紧跟 0xAA05：车机据此判定 accessory 就绪）----
+        // ---- 设备状态问候（默认顺序紧跟 0xAA05；auth-first 测试路径在 0x1D02 后发送）----
         sendDeviceStateGreetings()
 
         // ---- EA 会话启动（MFi 认证完成后）----
@@ -736,56 +615,7 @@ class Iap2SenderSession internal constructor(
                     )
                 }
             }
-            if (isE2lb() &&
-                experimentalE2lbDualGroup &&
-                startSession == null &&
-                receipt.state == Iap2LinkEngine.ControlReceipt.State.ENDED &&
-                channel.isAlive
-            ) {
-                val renegotiationDeadline = System.nanoTime() + minOf(5_000L, remainingMillis(deadline)) * 1_000_000L
-                val retryBody = E2lbAvailabilityBodyPolicy.body(E2lbAvailabilityBodyPolicy.Shape.SINGLE_GROUP, bluetoothMac)
-                val retryFrame = Iap2Csm.encode(Iap2MessageIds.CARPLAY_AVAILABILITY, retryBody)
-                var retrySubmission = channel.submitObservedControl(retryFrame)
-                while (channel.isAlive &&
-                    retrySubmission == null &&
-                    startSession == null &&
-                    System.nanoTime() < renegotiationDeadline
-                ) {
-                    checkBootstrapActive()
-                    recvNewFrame(50L)?.let { frame ->
-                        if (frame.messageId == Iap2MessageIds.CARPLAY_START_SESSION && startSession == null) {
-                            startSession = frame
-                        } else {
-                            deferFrame(frame)
-                        }
-                    }
-                    if (startSession == null && channel.isAlive) {
-                        retrySubmission = channel.submitObservedControl(retryFrame)
-                    }
-                }
-                if (retrySubmission != null) {
-                    val (beforeRetry, retryReceipt) = retrySubmission
-                    availabilityBefore = beforeRetry
-                    availabilityReceipt = retryReceipt
-                    availabilityShape = E2lbAvailabilityBodyPolicy.Shape.SINGLE_GROUP
-                    log(
-                        "iap2 E2LB DETECT 原地重协商已回到 NORMAL——已补发 SINGLE_GROUP 0x4300 " +
-                            "seq=${retryReceipt.sequence}",
-                    )
-                    val retryBudget = minOf(channel.remainingObservedAckBudgetMillis(retryReceipt), remainingMillis(deadline))
-                    if (retryBudget > 0L) {
-                        val retryResult = awaitAvailabilityAckAndPumpControl(retryReceipt, retryBudget, startSession)
-                        if (startSession == null) startSession = retryResult
-                        checkBootstrapActive()
-                        log(
-                            "iap2 0x4300 重协商补发结果=${retryReceipt.state} seq=${retryReceipt.sequence} " +
-                                "budget=${retryBudget}ms startSession=${startSession != null}",
-                        )
-                    }
-                } else {
-                    log("iap2 E2LB DETECT 原地重协商未在窗口内回到 NORMAL（alive=${channel.isAlive} startSession=${startSession != null}）")
-                }
-            }
+
         }
         availabilityBefore?.let { before ->
             val after = channel.snapshot(availabilityReceipt)
@@ -1233,6 +1063,103 @@ class Iap2SenderSession internal constructor(
      * 「真车都 20B 优先」每次连接都白等 6 秒。记忆命中后直接把上次成功的长度排第一。
      * 全部无应答时返回 TIMED_OUT；收到响应仍必须由注入的正式 MFi verifier 验证，否则中止。
      */
+    private data class IdentificationResult(
+        val frame: Iap2Csm.Frame,
+        val eaProtocols: List<Pair<Int, String>>,
+        val legacyCar: Boolean,
+    )
+
+    /** 0x1D00..0x1D02 is shared by both test orderings; the production default calls it first. */
+    private fun identifyReceiver(deadline: Long): IdentificationResult {
+        send(Iap2MessageIds.START_IDENTIFICATION)
+        val identification = expect(Iap2MessageIds.IDENTIFICATION_INFORMATION, deadline)
+        logIdentification(identification)
+        if (isE2lb()) {
+            channel.enableConservativeStartup(replyToDetect = false)
+            log("BT-LINK: E2LB conservative reliable burst enabled; speculative DETECT marker replies disabled")
+        }
+        send(Iap2MessageIds.IDENTIFICATION_ACCEPTED)
+        log("iap2 tx=0x1d02 identification-accepted")
+        bringup.onIdentified()
+        reached(ConnectionMilestone.IAP2_IDENTIFIED)
+
+        val eaProtocols = parseEaProtocols(identification)
+        receiverSignals = receiverSignals.copy(externalAccessoryProtocols = eaProtocols.map { it.second }.toSet())
+        val identityText = identityText(identification)
+        val legacyCar = LEGACY_RECEIVER_MARKERS.any { identityText.contains(it) }
+        if (legacyCar) {
+            log("iap2 识别为真车系（$identityText）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）")
+        }
+        return IdentificationResult(identification, eaProtocols, legacyCar)
+    }
+
+    /**
+     * 0xAA00..0xAA05 is shared by both orderings. A pre-identification test run has no
+     * receiver fingerprint or 0x1D01 body yet, so it deliberately does not read/write
+     * MfiLengthMemory and uses the narrow pre-identification compatibility verifier.
+     */
+    private fun authenticateMfi(
+        deadline: Long,
+        identification: IdentificationResult?,
+    ) {
+        send(Iap2MessageIds.MFI_REQUEST_CERTIFICATE)
+        val certificate = expect(Iap2MessageIds.MFI_CERTIFICATE, deadline)
+        val certificateEvidence = MfiParameterEvidence.inspectNonEmptyParameter(certificate.body, expectedParameterId = 0)
+        if (!certificateEvidence.valid || certificateEvidence.value == null) {
+            log("iap2 rx=0xaa01 certificate TLV invalid reason=${certificateEvidence.reason}")
+            bringup.onMfiEvidence(MfiChallengeEvidence.MALFORMED_RESPONSE, channel.isAlive)
+            throw IOException("MFi certificate response has malformed parameter 0: ${certificateEvidence.reason}")
+        }
+        log("iap2 rx=0xaa01 certificate TLV structurally valid bytes=${certificateEvidence.valueBytes}; trust pending")
+
+        val pinnedLength =
+            if (identification == null) {
+                null
+            } else {
+                ReceiverCompatibility.resolve(receiverSignals).pinnedMfiChallengeLength
+            }
+        val receiverKey =
+            if (identification != null && rememberMfi && pinnedLength == null) {
+                ReceiverFingerprint.handshake(receiverBinding, receiverSignals)
+            } else {
+                null
+            }
+        val verifier =
+            if (identification == null && mfiVerifier === MfiAuthenticationVerifier.STRUCTURAL_COMPATIBILITY) {
+                MfiAuthenticationVerifier.PRE_IDENTIFICATION_COMPATIBILITY
+            } else {
+                mfiVerifier
+            }
+        val mfiEvidence =
+            runMfiChallenge(
+                deadline,
+                certificateBytes = certificate.body.copyOf(),
+                receiverIdentification = identification?.frame?.body?.copyOf() ?: ByteArray(0),
+                prefer20First = identification?.legacyCar == true,
+                receiverKey = receiverKey,
+                pinnedLength = pinnedLength,
+                verifier = verifier,
+            )
+        val mfiAction = bringup.onMfiEvidence(mfiEvidence, channel.isAlive)
+        if (mfiAction == MfiNextAction.ABORT) {
+            if (mfiEvidence == MfiChallengeEvidence.RESPONSE_UNVERIFIED ||
+                mfiEvidence == MfiChallengeEvidence.CRYPTOGRAPHICALLY_REJECTED
+            ) {
+                throw MfiAuthenticationBlockedException(mfiEvidence)
+            }
+            throw IOException("MFi authentication not cryptographically verified; refusing 0xaa05: " + mfiEvidence)
+        }
+        send(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED)
+        bringup.onAuthSignalSent()
+        if (mfiEvidence == MfiChallengeEvidence.COMPATIBILITY_STRUCTURAL) {
+            val ordering = if (identification == null) "auth-first test-only" else "structurally valid 0xaa01/0xaa03; Apple MFi root CA unverified"
+            log("iap2 tx=0xaa05 compatibility signal ($ordering)")
+        } else {
+            log("iap2 tx=0xaa05; MFi certificate chain and challenge signature verified")
+        }
+        reached(ConnectionMilestone.IAP2_AUTHENTICATED)
+    }
+
     private fun runMfiChallenge(
         deadline: Long,
         certificateBytes: ByteArray,
@@ -1369,7 +1296,8 @@ class Iap2SenderSession internal constructor(
     private var greetingsSent = false
 
     /**
-     * 设备状态问候：0x4E0D 无线会话标识 / 0x4E0A 语言 / 0x4E09 设备名 /
+     * 设备状态问候：默认顺序在 0xAA05 后发送；auth-first 测试顺序在 0x1D02 后发送。
+     * 0x4E0D 无线会话标识 / 0x4E0A 语言 / 0x4E09 设备名 /
      * 0x4E0B 设备时间 / 0x4E0C 设备 UUID。必须紧跟 0xAA05 发送。
      */
     private fun sendDeviceStateGreetings(force: Boolean = false) {
@@ -1448,7 +1376,7 @@ class Iap2SenderSession internal constructor(
                     "但不读取或持久化跨轮自动回退",
             )
         }
-        val useDualGroup = false
+        val useDualGroup = experimentalE2lbDualGroup && !autoFallback
         val selectedShape =
             E2lbAvailabilityBodyPolicy.select(
                 receiverSignals.model,

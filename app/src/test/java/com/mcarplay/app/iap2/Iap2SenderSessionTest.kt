@@ -53,6 +53,71 @@ class Iap2SenderSessionTest {
     }
 
     @Test
+    fun authFirstTestConfigurationRunsMfiBeforeIdentificationAndKeepsDualGroupOff() {
+        val pair = InMemoryStreamPair()
+        val phone = Iap2LinkChannel(pair.sideA, name = "auth-first-phone")
+        val peer = Iap2LinkChannel(pair.sideB, name = "auth-first-peer")
+        val mac = "34:86:DA:86:BB:96"
+        val accessory = MockAccessory(peer, shape = MockAccessory.Shape.E2LB, authFirst = true)
+        val accessoryThread =
+            Thread({ runCatching { accessory.run() } }, "auth-first-accessory").apply {
+                isDaemon = true
+                start()
+            }
+        try {
+            val endpoint =
+                Iap2SenderSession(
+                    phone,
+                    log = {},
+                    bluetoothMac = mac,
+                    authenticateBeforeIdentificationForTestOnly = true,
+                ).run(timeoutMillis = 10_000L)
+            val order = accessory.protocolOrder
+            assertTrue(order.indexOf(Iap2MessageIds.MFI_REQUEST_CERTIFICATE) < order.indexOf(Iap2MessageIds.START_IDENTIFICATION))
+            assertTrue(order.indexOf(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED) < order.indexOf(Iap2MessageIds.START_IDENTIFICATION))
+            assertEquals("E2LB", endpoint.receiverSignals.model)
+            val expected = E2lbAvailabilityBodyPolicy.body(E2lbAvailabilityBodyPolicy.Shape.SINGLE_GROUP, mac)
+            assertTrue("auth-first test config must not enable the independent dual-group experiment", accessory.availabilityBody?.contentEquals(expected) == true)
+        } finally {
+            phone.close()
+            peer.close()
+            accessoryThread.join(2_000L)
+        }
+    }
+
+    @Test
+    fun dualGroupExperimentChangesOnlyAvailabilityBodyAndKeepsDefaultHandshakeOrder() {
+        val pair = InMemoryStreamPair()
+        val phone = Iap2LinkChannel(pair.sideA, name = "dual-group-phone")
+        val peer = Iap2LinkChannel(pair.sideB, name = "dual-group-peer")
+        val mac = "34:86:DA:86:BB:96"
+        val accessory = MockAccessory(peer, shape = MockAccessory.Shape.E2LB)
+        val accessoryThread =
+            Thread({ runCatching { accessory.run() } }, "dual-group-accessory").apply {
+                isDaemon = true
+                start()
+            }
+        try {
+            val endpoint =
+                Iap2SenderSession(
+                    phone,
+                    log = {},
+                    bluetoothMac = mac,
+                    experimentalE2lbDualGroup = true,
+                ).run(timeoutMillis = 10_000L)
+            val order = accessory.protocolOrder
+            assertTrue(order.indexOf(Iap2MessageIds.START_IDENTIFICATION) < order.indexOf(Iap2MessageIds.MFI_REQUEST_CERTIFICATE))
+            assertEquals("E2LB", endpoint.receiverSignals.model)
+            val expected = E2lbAvailabilityBodyPolicy.body(E2lbAvailabilityBodyPolicy.Shape.DUAL_GROUP, mac)
+            assertTrue("dual-group preference must still select DUAL_GROUP", accessory.availabilityBody?.contentEquals(expected) == true)
+        } finally {
+            phone.close()
+            peer.close()
+            accessoryThread.join(2_000L)
+        }
+    }
+
+    @Test
     fun unavailableVerifierFailsClosedBeforeAvailability() {
         val pair = InMemoryStreamPair()
         val phone = Iap2LinkChannel(pair.sideA, name = "mfi-unavailable-phone")
@@ -1499,6 +1564,8 @@ class Iap2SenderSessionTest {
          *  - [Shape.BMW_ID9]：两清单完整（10+ 项）仍无 0x57xx，AP 信息只在 0x4301。
          */
         private val shape: Shape = Shape.TEST_BENCH,
+        /** Test fixture only: emulate a receiver that asks for MFi before Identification. */
+        private val authFirst: Boolean = false,
         /** Phase 1 结束后再补发 0x4301（车机窗口晚开的真实时序）。 */
         private val lateStartSession: Boolean = false,
         /**
@@ -1545,6 +1612,13 @@ class Iap2SenderSessionTest {
         /** 收到的消息 ID 顺序（时序断言用；仅 SAIC 形态记录）。 */
         val receivedOrder = java.util.Collections.synchronizedList(ArrayList<Int>())
 
+        /** All phone-originated iAP2 message IDs in the order observed by this mock peer. */
+        val protocolOrder = java.util.Collections.synchronizedList(ArrayList<Int>())
+
+        @Volatile
+        var availabilityBody: ByteArray? = null
+            private set
+
         /** SAIC 形态下收到 0x4300 的次数（幂等断言：必须恰好 1 次）。 */
         @Volatile
         var carPlayAvailabilityCount: Int = 0
@@ -1588,6 +1662,7 @@ class Iap2SenderSessionTest {
             // 收 {0x4e09, 0x4300}、发 {0xaa06, 0x4301}，完全不参与 0x57xx、也不开 EA。
             // 车机约在识别后 60 秒拆链；0x4300 必须在凭据窗口内发出才有意义。
             SAIC_AH4EM,
+            E2LB,
         }
 
         /** 老式奥迪/测试台：不声明接收清单，也不发 StartHID。 */
@@ -1600,33 +1675,15 @@ class Iap2SenderSessionTest {
         fun run() {
             check(channel.awaitReady(10_000)) { "mock link not ready" }
 
-            expect(Iap2MessageIds.START_IDENTIFICATION)
-            send(
-                Iap2MessageIds.IDENTIFICATION_INFORMATION,
-                Iap2Csm.string(0, identityName()),
-                Iap2Csm.string(1, if (shape == Shape.CHERY) "Tiggo" else "MU-1"),
-                Iap2Csm.string(2, if (shape == Shape.CHERY) "CHERY" else "Mock Manufacturer"),
-                Iap2Csm.string(4, "test-1.0"),
-                *declarationParams(),
-                *eaProtocols
-                    .mapIndexed { index, (id, name) -> Iap2Csm.group(10 + index, Iap2Csm.u8(0, id), Iap2Csm.string(1, name)) }
-                    .toTypedArray(),
-            )
-            expect(Iap2MessageIds.IDENTIFICATION_ACCEPTED)
+            if (authFirst) {
+                performMfi()
+                sendIdentification()
+            } else {
+                sendIdentification()
+                performMfi()
+            }
 
-            expect(Iap2MessageIds.MFI_REQUEST_CERTIFICATE)
-            send(Iap2MessageIds.MFI_CERTIFICATE, Iap2Csm.param(0, ByteArray(64) { it.toByte() }))
-            val challenge = expectFrame(Iap2MessageIds.MFI_REQUEST_CHALLENGE)
-            mfiChallengeSizes +=
-                Iap2Csm
-                    .parseParams(challenge.body)
-                    .single { it.id == 0 }
-                    .value.size
-            if (earlyAtChallenge) sendStartSession()
-            send(Iap2MessageIds.MFI_RESPONSE, Iap2Csm.param(0, ByteArray(70) { (it * 7).toByte() }))
-            expect(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED)
-
-            // 测试 verifier 显式放行后，设备状态问候紧跟 0xAA05（仅验证消息编排，不代表真实 MFi）
+            // 仅验证消息编排，不代表真实 MFi。
             expectDeviceStateGreetings()
 
             // EA 会话：每个声明的协议一条 0xEA00；声明会发 0xEA03 的奥迪形态回一条状态
@@ -1660,6 +1717,7 @@ class Iap2SenderSessionTest {
                 sawWifiRequest = true
                 receivedOrder += Iap2MessageIds.REQUEST_ACCESSORY_WIFI_CONFIGURATION
                 val availability = expectFrame(Iap2MessageIds.CARPLAY_AVAILABILITY)
+                availabilityBody = availability.body.copyOf()
                 receivedOrder += Iap2MessageIds.CARPLAY_AVAILABILITY
                 carPlayAvailabilityCount++
                 carPlayAvailabilityAfterMs = (System.nanoTime() - startedAtNanos) / 1_000_000L
@@ -1731,7 +1789,8 @@ class Iap2SenderSessionTest {
             }
 
             // CarPlay 启动
-            expect(Iap2MessageIds.CARPLAY_AVAILABILITY)
+            val availability = expectFrame(Iap2MessageIds.CARPLAY_AVAILABILITY)
+            availabilityBody = availability.body.copyOf()
             if (providesStartSession && !lateStartSession && !earlyAtChallenge && !earlyAtHid) {
                 sendStartSession()
             }
@@ -1742,6 +1801,48 @@ class Iap2SenderSessionTest {
                 Thread.sleep(150)
                 sendStartSession()
             }
+        }
+
+        private fun sendIdentification() {
+            expect(Iap2MessageIds.START_IDENTIFICATION)
+            val model =
+                when (shape) {
+                    Shape.CHERY -> "Tiggo"
+                    Shape.E2LB -> "E2LB"
+                    else -> "MU-1"
+                }
+            val manufacturer =
+                when (shape) {
+                    Shape.CHERY -> "CHERY"
+                    Shape.E2LB -> "General Motors"
+                    else -> "Mock Manufacturer"
+                }
+            send(
+                Iap2MessageIds.IDENTIFICATION_INFORMATION,
+                Iap2Csm.string(0, identityName()),
+                Iap2Csm.string(1, model),
+                Iap2Csm.string(2, manufacturer),
+                Iap2Csm.string(4, "test-1.0"),
+                *declarationParams(),
+                *eaProtocols
+                    .mapIndexed { index, (id, name) -> Iap2Csm.group(10 + index, Iap2Csm.u8(0, id), Iap2Csm.string(1, name)) }
+                    .toTypedArray(),
+            )
+            expect(Iap2MessageIds.IDENTIFICATION_ACCEPTED)
+        }
+
+        private fun performMfi() {
+            expect(Iap2MessageIds.MFI_REQUEST_CERTIFICATE)
+            send(Iap2MessageIds.MFI_CERTIFICATE, Iap2Csm.param(0, ByteArray(64) { it.toByte() }))
+            val challenge = expectFrame(Iap2MessageIds.MFI_REQUEST_CHALLENGE)
+            mfiChallengeSizes +=
+                Iap2Csm
+                    .parseParams(challenge.body)
+                    .single { it.id == 0 }
+                    .value.size
+            if (earlyAtChallenge) sendStartSession()
+            send(Iap2MessageIds.MFI_RESPONSE, Iap2Csm.param(0, ByteArray(70) { (it * 7).toByte() }))
+            expect(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED)
         }
 
         /** 设备状态问候五连（0x4E0D/0x4E0A/0x4E09/0x4E0B/0x4E0C）。 */
@@ -1763,6 +1864,7 @@ class Iap2SenderSessionTest {
                 Shape.SAIC_AH4EM -> "AH4EM-ZXD END 01"
                 Shape.TEST_BENCH -> "MockCarPlay"
                 Shape.CHERY -> "Cloudrive"
+                Shape.E2LB -> "E2LB"
             }
 
         /**
@@ -1786,7 +1888,7 @@ class Iap2SenderSessionTest {
                         Iap2Csm.u16List(7, intArrayOf(0x5702, 0x4300, 0x4e0d, 0x4e0e)),
                     )
                 // 测试台：完全不声明 → 画像 UNKNOWN → 走旧协议
-                Shape.TEST_BENCH -> emptyArray()
+                Shape.TEST_BENCH, Shape.E2LB -> emptyArray()
                 // 奥迪 MMI 9310：只声明发 0x5703/0xea03（无接收清单）
                 Shape.AUDI_9310 -> arrayOf(Iap2Csm.u16List(6, intArrayOf(0x5703, 0xea03)))
                 // 奥迪 MMI 3315：发 2 项（0x4301/0xea03）、收 5 项（均无 0x57xx）
@@ -1903,6 +2005,7 @@ class Iap2SenderSessionTest {
                 "mock expected 0x${messageId.toString(16)} got 0x${frame.messageId.toString(16)}"
             }
             println("MOCK got 0x${frame.messageId.toString(16)}")
+            protocolOrder += frame.messageId
             return frame
         }
 

@@ -117,6 +117,7 @@ object DiagnosticText {
                 ConnectionProgress.Blocker.IAP2_LINK -> R.string.blocker_iap2_link
                 ConnectionProgress.Blocker.CARPLAY_START -> R.string.blocker_carplay_start
                 ConnectionProgress.Blocker.IAP2_AUTH -> R.string.blocker_iap2_auth
+                ConnectionProgress.Blocker.IAP2_IDENTIFICATION -> R.string.blocker_iap2_identification
                 ConnectionProgress.Blocker.WIFI_INFO -> R.string.blocker_wifi_info
                 ConnectionProgress.Blocker.WIFI_JOIN -> R.string.blocker_wifi_join
                 ConnectionProgress.Blocker.RECEIVER_DISCOVERY -> R.string.blocker_receiver_discovery

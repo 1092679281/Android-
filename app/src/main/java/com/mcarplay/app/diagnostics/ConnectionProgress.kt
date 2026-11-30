@@ -41,6 +41,7 @@ object ConnectionProgress {
         BT_LINK,
         IAP2_LINK,
         IAP2_AUTH,
+        IAP2_IDENTIFICATION,
         CARPLAY_START,
         WIFI_INFO,
         WIFI_JOIN,
@@ -109,6 +110,7 @@ object ConnectionProgress {
                     ConnectionMilestone.BT_LINK !in reached ->
                         if (ConnectionMilestone.RFCOMM_CONNECTED in reached) Blocker.IAP2_LINK else Blocker.BT_LINK
                     ConnectionMilestone.IAP2_AUTHENTICATED !in reached -> Blocker.IAP2_AUTH
+                    ConnectionMilestone.IAP2_IDENTIFIED !in reached -> Blocker.IAP2_IDENTIFICATION
                     ConnectionMilestone.WIFI_CREDENTIALS !in reached &&
                         ConnectionMilestone.CARPLAY_AVAILABILITY_SUBMITTED in reached -> Blocker.CARPLAY_START
                     ConnectionMilestone.WIFI_CREDENTIALS !in reached -> Blocker.WIFI_INFO

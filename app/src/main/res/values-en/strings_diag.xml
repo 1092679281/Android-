@@ -83,7 +83,8 @@
     <string name="progress_head_unit_window">No session after 30 s: the receiver may have reset this attempt; wait a moment or reconnect</string>
     <string name="progress_head_unit_window_arrizo8">No session after 30 s: the Arrizo 8 head unit resets and starts again at this point, so wait a moment</string>
     <string name="blocker_bt_link">No RFCOMM connection observed</string>
-    <string name="blocker_iap2_auth">Bluetooth is up; iAP2 identification or authentication is not finished</string>
+    <string name="blocker_iap2_auth">Bluetooth is up; iAP2 MFi authentication is unfinished</string>
+    <string name="blocker_iap2_identification">MFi passed; waiting for receiver identification to finish</string>
     <string name="blocker_wifi_info">Waiting for hotspot details (authentication not established by this evidence)</string>
     <string name="blocker_wifi_join">Joining the head unit\'s hotspot</string>
     <string name="blocker_receiver_discovery">On the car network; waiting for the head unit\'s invite or AirPlay announcement</string>

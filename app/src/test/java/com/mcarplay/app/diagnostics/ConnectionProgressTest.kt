@@ -146,7 +146,8 @@ class ConnectionProgressTest {
         }
         assertEquals(Blocker.BT_LINK, blocker(ConnectionStage.BLUETOOTH))
         assertEquals(Blocker.IAP2_AUTH, blocker(ConnectionStage.BLUETOOTH, M.BT_LINK, M.IAP2_IDENTIFIED))
-        assertEquals(Blocker.WIFI_INFO, blocker(ConnectionStage.BLUETOOTH, M.BT_LINK, M.IAP2_AUTHENTICATED))
+        assertEquals(Blocker.IAP2_IDENTIFICATION, blocker(ConnectionStage.BLUETOOTH, M.BT_LINK, M.IAP2_AUTHENTICATED))
+        assertEquals(Blocker.WIFI_INFO, blocker(ConnectionStage.BLUETOOTH, M.BT_LINK, M.IAP2_AUTHENTICATED, M.IAP2_IDENTIFIED))
         assertNull(blocker(ConnectionStage.BLUETOOTH, M.BT_LINK, M.IAP2_AUTHENTICATED, M.WIFI_CREDENTIALS))
         assertEquals(Blocker.WIFI_JOIN, blocker(ConnectionStage.WIFI, M.WIFI_CREDENTIALS))
         assertNull(blocker(ConnectionStage.WIFI, M.WIFI_JOINED))

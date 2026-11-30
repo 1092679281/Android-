@@ -83,7 +83,8 @@
     <string name="progress_head_unit_window">已超过 30 s 仍未建立会话：接收端可能已重置本次尝试，可稍候或重新连接</string>
     <string name="progress_head_unit_window_arrizo8">已超过 30 s 仍未建立会话：艾瑞泽 8 车机此时会自行重置并重新发起，可稍候</string>
     <string name="blocker_bt_link">尚未观察到 RFCOMM 蓝牙连接</string>
-    <string name="blocker_iap2_auth">蓝牙已连，iAP2 识别/认证未完成</string>
+    <string name="blocker_iap2_auth">蓝牙已连，iAP2 MFi 认证未完成</string>
+    <string name="blocker_iap2_identification">MFi 已通过，等待车机识别完成</string>
     <string name="blocker_wifi_info">等待车机下发热点信息（认证状态未由此确认）</string>
     <string name="blocker_wifi_join">正在加入车机热点</string>
     <string name="blocker_receiver_discovery">已入网，等待车机 ctrl 邀请或 AirPlay 公告</string>
