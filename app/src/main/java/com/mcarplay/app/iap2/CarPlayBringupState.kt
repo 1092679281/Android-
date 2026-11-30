@@ -64,7 +64,9 @@ internal object CarPlayEndpointRoutePolicy {
  *
  * The AirPlay TCP/SETUP/RECORD stages are tracked separately in ConnectionTimeline.
  */
-internal class CarPlayBringupState {
+internal class CarPlayBringupState(
+    private val authenticateBeforeIdentification: Boolean = false,
+) {
     internal enum class Stage {
         WAIT_LINK,
         LINK_READY,
@@ -83,6 +85,7 @@ internal class CarPlayBringupState {
     var mfiEvidence: MfiChallengeEvidence? = null
         private set
 
+    private var identified: Boolean = false
     private var acceptedSsid: String? = null
     private var acceptedRoute: CarPlayEndpointRoute? = null
 
@@ -92,7 +95,13 @@ internal class CarPlayBringupState {
     }
 
     fun onIdentified() {
+        if (authenticateBeforeIdentification) {
+            check(stage == Stage.AUTH_SIGNAL_SENT) { "Identification out of order: $stage" }
+            identified = true
+            return
+        }
         check(stage == Stage.LINK_READY) { "Identification out of order: $stage" }
+        identified = true
         stage = Stage.IDENTIFIED
     }
 
@@ -100,7 +109,8 @@ internal class CarPlayBringupState {
         evidence: MfiChallengeEvidence,
         linkAlive: Boolean,
     ): MfiNextAction {
-        check(stage == Stage.IDENTIFIED) { "MFi result out of order: $stage" }
+        val expected = if (authenticateBeforeIdentification) Stage.LINK_READY else Stage.IDENTIFIED
+        check(stage == expected) { "MFi result out of order: $stage" }
         mfiEvidence = evidence
         val action = MfiEvidencePolicy.decide(evidence, linkAlive)
         stage = if (action == MfiNextAction.ABORT) Stage.FAILED else Stage.CHALLENGE_OBSERVED
@@ -121,6 +131,7 @@ internal class CarPlayBringupState {
         ssid: String,
         route: CarPlayEndpointRoute,
     ): Boolean {
+        check(identified) { "Endpoint before identification: $stage" }
         check(
             stage == Stage.AUTH_SIGNAL_SENT ||
                 stage == Stage.WAITING_ENDPOINT ||
