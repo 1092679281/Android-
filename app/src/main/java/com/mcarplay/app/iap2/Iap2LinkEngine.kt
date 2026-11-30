@@ -239,6 +239,7 @@ class Iap2LinkEngine(
             consecutiveStartupDetects = 0
         }
     }
+
     private class Packet(
         var sequence: Int,
         val payload: ByteArray,
