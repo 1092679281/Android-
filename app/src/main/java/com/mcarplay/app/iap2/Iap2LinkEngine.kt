@@ -157,16 +157,10 @@ class Iap2LinkEngine(
     private var consecutiveStartupDetects = 0
     private var lastStartupProbeAt: Long? = null
     private var startupProbePending = false
+    private var startupRenegotiationTriggered = false
     var startupProbeReplies = 0
         private set
 
-    /**
-     * Enable only on an identified receiver whose startup is known to stall.
-     * [replyToDetect] controls the optional standalone marker echo separately from the
-     * reliable send-window policy. Some E2LB traces show a peer SYN immediately after our
-     * probe marker; keep that speculative wire response disabled for E2LB until a raw
-     * vehicle capture establishes that it is required.
-     */
     fun enableConservativeStartup(replyToDetect: Boolean = true) {
         conservativeStartup = true
         startupDetectProbeEnabled = replyToDetect
@@ -177,6 +171,13 @@ class Iap2LinkEngine(
 
     private fun observeStartupDetect(nowMillis: Long) {
         if (!awaitingObservedAck()) return
+        if (startupDetectProbeEnabled && rebuildOnNewSyn && !startupRenegotiationTriggered) {
+            consecutiveStartupDetects = (consecutiveStartupDetects + 1).coerceAtMost(2)
+            if (consecutiveStartupDetects >= 2) {
+                startupProbePending = true
+            }
+            return
+        }
         consecutiveStartupDetects = (consecutiveStartupDetects + 1).coerceAtMost(3)
         if (!startupDetectProbeEnabled) return
         val last = lastStartupProbeAt
@@ -196,8 +197,36 @@ class Iap2LinkEngine(
     private fun flushStartupProbe(nowMillis: Long) {
         val pending = startupProbePending
         startupProbePending = false
-        // Do not reply if the same read already contained a valid frame. No SYN or CSM replay.
-        if (pending && awaitingObservedAck() && appendOutput(MARKER)) {
+        if (!pending || !awaitingObservedAck()) return
+        if (rebuildOnNewSyn && !startupRenegotiationTriggered) {
+            startupRenegotiationTriggered = true
+            startupProbeReplies++
+            lastStartupProbeAt = nowMillis
+            consecutiveStartupDetects = 0
+            // 结束旧 0x4300 receipt 并清空失效会话重传队列，避免继续重传旧 seq=110
+            observedControl?.markEnded()
+            observedControl = null
+            unacknowledged.clear()
+            sendBacklog.clear()
+            retransmitDeadline = null
+            // 对齐已确认水位后再递增发出新 SYN，原地切回 NEGOTIATING 接收车机新 SYN
+            lastSentAcknowledged = sentSequence
+            sentSequence = nextSequence(sentSequence)
+            hasSentControl = false
+            adoptedSynchronization = null
+            lastEchoPeerSequence = null
+            lastEchoPeerSync = null
+            originatedSyn = true
+            syncResendCount = 0
+            state = State.NEGOTIATING
+            appendOutput(MARKER)
+            markerDeadline = nowMillis + MARKER_RESEND_MILLIS
+            sendSynchronization()
+            syncDeadline = nowMillis + SYNC_RESEND_MILLIS
+            return
+        }
+        // 非 rebuildOnNewSyn 场景保持原有探测语义
+        if (appendOutput(MARKER)) {
             startupProbeReplies++
             lastStartupProbeAt = nowMillis
             consecutiveStartupDetects = 0
