@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionPresentationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.027">
+  <properties/>
+  <testcase name="oldRenderSubmittedAfterInvalidationCannotReopenTouch" classname="com.mcarplay.app.video.ProjectionPresentationTest" time="0.001"/>
+  <testcase name="playbackTimestampsAreClampedAndUnknownDurationRemainsUnavailable" classname="com.mcarplay.app.video.ProjectionPresentationTest" time="0.014"/>
+  <testcase name="elapsedLabelUpdatesOnlyTheProgressRegion" classname="com.mcarplay.app.video.ProjectionPresentationTest" time="0.001"/>
+  <testcase name="pendingMetadataAcrossSeveralInvalidationsCannotRearm" classname="com.mcarplay.app.video.ProjectionPresentationTest" time="0.0"/>
+  <testcase name="randomizedOldAndNewGenerationConfirmations" classname="com.mcarplay.app.video.ProjectionPresentationTest" time="0.011"/>
+  <system-out><![CDATA[Random playback time bounds: 10000
+Random generation confirmations: 10000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

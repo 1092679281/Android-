@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.VideoEncoderAbrTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.005">
+  <properties/>
+  <testcase name="staleDecisionCannotOverwriteLaterSuccessfulCommit" classname="com.mcarplay.app.video.VideoEncoderAbrTest" time="0.003"/>
+  <testcase name="recoversGraduallyAfterSustainedHealthyFrames" classname="com.mcarplay.app.video.VideoEncoderAbrTest" time="0.0"/>
+  <testcase name="rejectedCodecRequestDoesNotFalsifyCurrentBitrate" classname="com.mcarplay.app.video.VideoEncoderAbrTest" time="0.0"/>
+  <testcase name="dropsBitrateOnSevereStallAndEnforcesCooldown" classname="com.mcarplay.app.video.VideoEncoderAbrTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

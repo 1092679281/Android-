@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionWidgetsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.077">
+  <properties/>
+  <testcase name="unavailableAndInvalidReadingsNeverPretendToBeZero" classname="com.mcarplay.app.video.ProjectionWidgetsTest" time="0.004"/>
+  <testcase name="randomSamplingRespectsPollingAndMissingValues" classname="com.mcarplay.app.video.ProjectionWidgetsTest" time="0.045"/>
+  <testcase name="unrelatedMusicChangesDoNotInvalidateWidgets" classname="com.mcarplay.app.video.ProjectionWidgetsTest" time="0.0"/>
+  <testcase name="batteryIsCachedButPacingTargetChangesImmediately" classname="com.mcarplay.app.video.ProjectionWidgetsTest" time="0.001"/>
+  <testcase name="widgetGlassCardsFitAndDoNotOverlapAtAnySupportedAspectRatio" classname="com.mcarplay.app.video.ProjectionWidgetsTest" time="0.027"/>
+  <system-out><![CDATA[R38 widget polling: 100000 ticks, 2452 phone reads
+R38 widget geometry: 12778 supported layouts
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

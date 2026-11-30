@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r29_projection_title">CarPlay 风格车机界面（实验）</string>
+    <string name="r29_projection_desc">下次连接时启用车机主页、仪表盘、导航源画面、音乐及本地时钟组件。关闭即恢复兼容投屏。</string>
+    <string name="r29_projection_next_connection">下次连接生效</string>
+    <string name="r34_full_content">全屏高清内容（实验）</string>
+    <string name="r34_full_content_desc">仅在启用实验车机界面时生效。隐藏 Dock 与附加面板，按源比例扩大 CarWith 内容；重新连接生效。</string>
+    <string name="r43_navigation_notices">导航通知卡（实验）</string>
+    <string name="r43_navigation_notices_desc">默认关闭。仅显示受支持地图应用明确标记的持续导航通知，需要通知使用权及车机导航页留白。通知可能含地址，会显示给车内乘客；不保存、不上传。</string>
+    <string name="r44_call_notices">通话状态提示（实验）</string>
+    <string name="r44_call_notices_desc">默认关闭。Android 14 及以上，仅显示系统默认拨号器明确标注的来电或通话中通知状态，需要通知使用权。不会读取姓名或号码，不支持接听或挂断。</string>
+</resources>

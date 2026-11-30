@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.bt.BluetoothSessionArbiterTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:28" hostname="runnervm0hi8g" time="0.089">
+  <properties/>
+  <testcase name="staleOutboundCleanupCannotReleaseNewInboundOwner" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.001"/>
+  <testcase name="activeSessionAtomicallyBlocksOutboundAcquisition" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="inboundTimeoutMustNotPermitOverlappingNewSessions" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.005"/>
+  <testcase name="secondInboundNeverInterruptsFirstInbound" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="preemptCallbackRegisteredAfterReplacementStillFiresExactlyOnce" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.001"/>
+  <testcase name="latePreemptionCallbackFailureIsContained" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.001"/>
+  <testcase name="preemptedFlagDistinguishesPreemptionFromNormalFailure" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="staleOutboundTransportCannotStartAfterVehicleHandoff" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="callbackRegisteredAfterRetirementIsNeverInvoked" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="callbackStillRunningAfterTimeoutBlocksNewOwnership" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.012"/>
+  <testcase name="onlyOneOutboundAttemptMayOwnControlChannel" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="oldOutboundCannotConfirmAfterPreemptionAndNewSocketWaitsForRelease" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.001"/>
+  <testcase name="cleanupCallbackExceptionsCannotBreakArbitration" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="inboundPreemptsUnconfirmedOutboundExactlyOnce" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.011"/>
+  <testcase name="independentInstancesCannotShareLeasesAcrossSessions" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="establishedOutboundCannotBeTakenByIncomingSocket" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.0"/>
+  <testcase name="newInboundMustWaitUntilOldInFlightCallbackFinishes" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.051"/>
+  <testcase name="competingOutboundStartsAreMutuallyExclusive" classname="com.mcarplay.app.bt.BluetoothSessionArbiterTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

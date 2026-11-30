@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionFocusTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:20" hostname="runnervm0hi8g" time="0.127">
+  <properties/>
+  <testcase name="randomFocusTargetsStayInCorrectDirectionAndNeverEnterVideo" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.121"/>
+  <testcase name="localSwipeDoesNotClickTilesOrStealMapGesture" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.0"/>
+  <testcase name="focusRequiresMatchingWrittenFrameAndClearsOnPageChange" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.002"/>
+  <testcase name="dampedPressIsBoundedAndCompletesExactly" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.0"/>
+  <testcase name="focusClearCannotBeRearmedByAnInFlightFrame" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.0"/>
+  <testcase name="multiContactBlocksUntilAllPointersLift" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.001"/>
+  <testcase name="geometryChangeCancelsCapturedSourceAndLocalTap" classname="com.mcarplay.app.video.ProjectionFocusTest" time="0.0"/>
+  <system-out><![CDATA[Random directional focus checks: 60392
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

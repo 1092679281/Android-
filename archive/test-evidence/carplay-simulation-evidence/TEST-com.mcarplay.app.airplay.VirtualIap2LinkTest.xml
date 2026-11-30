@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.airplay.VirtualIap2LinkTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:28" hostname="runnervm0hi8g" time="0.036">
+  <properties/>
+  <testcase name="preArmMarkerGetsNoReply" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.002"/>
+  <testcase name="fullMib3HandshakeWithBurstAndSubscriptions" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.015"/>
+  <testcase name="silentChallengeRetriesNextLengthWithinSession" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.005"/>
+  <testcase name="tunnelMfiUsesRememberedLengthPerCar" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.004"/>
+  <testcase name="nowPlayingIdleReplyIsTheFridaConstantVerbatim" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.003"/>
+  <testcase name="repeatedMarkersUpgradeToControlChannelHandshake" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.002"/>
+  <testcase name="hidReportComesFromParamOneNotParamZero" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.0"/>
+  <testcase name="markersEscalateRegardlessOfGeneration" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.001"/>
+  <testcase name="pinnedChallengeIsSentOnceAndNeverQueuesMore" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.003"/>
+  <testcase name="mib3ArmSendsExactlyOneDetectOnControlChannel" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.0"/>
+  <testcase name="hidReportFallsBackToLastShortParamWhenOnlyOneGiven" classname="com.mcarplay.app.airplay.VirtualIap2LinkTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

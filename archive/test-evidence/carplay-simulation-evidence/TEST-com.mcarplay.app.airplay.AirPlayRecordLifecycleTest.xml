@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:24" hostname="runnervm0hi8g" time="4.702">
+  <properties/>
+  <testcase name="oldFeedbackLoopDoesNotFollowAReconnectedSocket" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="1.334"/>
+  <testcase name="otherReceiversRetainTheirExistingRepeatedRecordBehavior" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.011"/>
+  <testcase name="timeoutAndLateSuccessDoNotPermitAnotherRecordOnTheSameConnection" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.457"/>
+  <testcase name="concurrentRecordCallersShareTheInFlightRequest" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.305"/>
+  <testcase name="stoppingRejectsBusinessRequestsAndLetsTeardownProceed" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.762"/>
+  <testcase name="closeWakesWaitingRecordCallersAndAllowsOneOnANewConnection" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.306"/>
+  <testcase name="productionActivationGateRefusesPrematureRecordOnLiveRtspSocket" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.301"/>
+  <testcase name="observedCheryStackSendsOnlyOneRecordPerSession" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.303"/>
+  <testcase name="rejectedRecordCannotBeRepeatedInTheSameSession" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.304"/>
+  <testcase name="oldModesAndAudioTasksCannotSendOnAReplacementConnection" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.315"/>
+  <testcase name="observedMercedesStackSendsOnlyOneRecordPerSession" classname="com.mcarplay.app.airplay.AirPlayRecordLifecycleTest" time="0.302"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

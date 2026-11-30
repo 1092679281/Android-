@@ -111,11 +111,10 @@ certutil -hashfile .\release-cert.der SHA256
 
 ## 6. CI 与 OTA 工作流行为
 
-- `.github/workflows/verify-r56-source.yml`：负责源码重建、测试、Lint 和 Debug 候选包验证。Debug 包是验证产物，不是正式 OTA。
-- `.github/workflows/publish-lacrosse-ota.yml`：
-  - PR：生成一次性 rehearsal keystore，构建前后两个测试版本，并在 Android 模拟器上验证同签名覆盖安装；临时密钥只用于本次测试。
-  - 整合补丁更新：维护分支更改 0.1.48 整合补丁时，先验证签名配置，再用同一固定证书构建并核对正式候选包。候选包保存在 Actions 产物中，公开 OTA 仍走发行审核。
-  - Tag / 手动发布：读取持久化 Release Secrets 和 `OTA_SIGNER_SHA256`，构建固定签名的 StandardRelease，并验证签名与版本连续性。
+- `.github/workflows/android-ci.yml`：直接基于仓库根目录源码运行 Python 工具测试、Spotless、Standard/Remote 单元测试、Lint、Debug 候选包以及 R8 Release 编译与 keep 规则检查。Debug 包是验证产物，不是正式 OTA。
+- `.github/workflows/publish-lacrosse-ota.yml`（配合 `tools/ota/ota-release.sh` / `tools/ota/ota-release.py`）：
+  - PR：生成一次性 rehearsal keystore，直接从仓库根目录源码构建前后两个测试版本，并在 Android 17 模拟器上验证同签名覆盖安装；临时密钥只用于本次测试。
+  - Tag（`v*`）/ 手动发布（`workflow_dispatch`）：读取持久化 Release Secrets（`RELEASE_KEYSTORE_B64` / `RELEASE_STORE_PASSWORD` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`）和 `OTA_SIGNER_SHA256`，直接从仓库根目录构建固定签名的 `StandardRelease`，校验签名证书与上一版 Release 的版本及证书连续性，并生成 Release 草稿。
 - 正式 APK 必须来自上述 OTA 工作流，不得用 Debug artifact 替代。
 
 ## 7. 新聊天窗口继续项目时

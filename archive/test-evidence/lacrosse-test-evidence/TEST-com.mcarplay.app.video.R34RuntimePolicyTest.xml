@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.R34RuntimePolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.013">
+  <properties/>
+  <testcase name="queueExpiryInvalidatesOldAccessUnitsAndRequiresIdr" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.002"/>
+  <testcase name="slowGpuAndIdleTimeAreNotMistakenForHealthyVideo" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.001"/>
+  <testcase name="phaseAligned60HzDoesNotDriftOnMillisecondHandler" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.004"/>
+  <testcase name="bitrateCeilingDoesNotClaimUnappliedHardwareChanges" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.003"/>
+  <testcase name="sustainedCongestionAndCoolingRecoverInStages" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.001"/>
+  <testcase name="fullContentPreservesAspectAndTouchCoordinates" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.0"/>
+  <testcase name="watchdogCannotCloseTheWrongSocketOrCompletedWrite" classname="com.mcarplay.app.video.R34RuntimePolicyTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
