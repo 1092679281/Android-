@@ -1,0 +1,41 @@
+name: Remove superseded Phase 2c.5 CI archives
+on:
+  push:
+    branches: [maintenance/cleanup-superseded-phase2c5-artifacts]
+    paths: ['.github/workflows/cleanup-phase2c5-artifacts.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  cleanup:
+    if: github.repository == '1092679281/Android-'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify replacements before deleting two explicitly selected archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          name=mcarplay-R58.5-0.1.45-candidate-source-and-debug-apks
+          verify_run() {
+            gh api "repos/$repo/actions/runs/$1" | jq -e --arg sha "$2" '.status == "completed" and .conclusion == "success" and .head_sha == $sha' >/dev/null
+          }
+          verify_artifact() {
+            gh api "repos/$repo/actions/artifacts/$1" | jq -e --arg name "$name" --argjson run "$2" --argjson id "$1" --argjson bytes "$3" '.id == $id and .name == $name and .workflow_run.id == $run and .expired == false and .size_in_bytes == $bytes' >/dev/null
+          }
+          verify_run 46326615991 32bdd36daf8531524af4c3498d97b43a1ef85dc7
+          verify_run 46326616045 32bdd36daf8531524af4c3498d97b43a1ef85dc7
+          verify_artifact 15336842435 46326615991 23450931
+          verify_artifact 15337315776 46326616045 23449216
+          verify_run 46275114282 8bf230e3a26fdfb9f435c355a789646d2f0229f1
+          verify_run 46275114313 8bf230e3a26fdfb9f435c355a789646d2f0229f1
+          verify_artifact 15316756075 46275114282 183146763
+          verify_artifact 15316795477 46275114313 183144736
+          for id in 15316756075 15316795477; do
+            gh api --method DELETE "repos/$repo/actions/artifacts/$id"
+            echo "Deleted superseded archive $id"
+          done
+          echo 'Deleted two obsolete duplicate archives (366291499 bytes); retained both verified lean archives and all OTA evidence.' >> "$GITHUB_STEP_SUMMARY"
