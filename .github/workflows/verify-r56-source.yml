@@ -1211,36 +1211,64 @@ jobs:
           smoke com.mcarplay.app.rd "${remote[0]}"
 
       - name: Upload reconstructed source and debug APKs
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: mcarplay-R58.5-0.1.45-candidate-source-and-debug-apks
           path: |
-            ${{ runner.temp }}/mcarplay-R56-0.1.43-organized-source.zip
-            ${{ runner.temp }}/mcarplay-R57-0.1.44-candidate-source.zip
-            ${{ runner.temp }}/mcarplay-R58-0.1.45-candidate-source.zip
-            ${{ runner.temp }}/mcarplay-R58.1-0.1.45-candidate-source.zip
-            ${{ runner.temp }}/mcarplay-R58.2-0.1.45-candidate-source.zip
-            ${{ runner.temp }}/mcarplay-R58.3-0.1.45-candidate-source.zip
-            ${{ runner.temp }}/mcarplay-R58.4-0.1.45-candidate-source.zip
             ${{ runner.temp }}/mcarplay-R58.5-0.1.45-candidate-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.4-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.5-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.6-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.7-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.8-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.9-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.10-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-R58.5.11-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-phase-2c3-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-phase-2c4-diagnostic-source.zip
-            ${{ runner.temp }}/mcarplay-phase-2c5-diagnostic-source.zip
             ${{ runner.temp }}/r58-apk-verification.txt
             ${{ runner.temp }}/Android-17-*.txt
             ${{ runner.temp }}/Android-17-emulator.log
             ${{ runner.temp }}/r44-baseline/app/build/outputs/apk/standard/debug/*.apk
             ${{ runner.temp }}/r44-baseline/app/build/outputs/apk/remote/debug/*.apk
             ${{ runner.temp }}/r44-baseline/app/build/reports/tests/**
+            ${{ runner.temp }}/r44-baseline/app/build/test-results/**
+            ${{ runner.temp }}/r44-baseline/app/build/reports/lint-results-standardDebug.html
+          if-no-files-found: warn
+          retention-days: 90
+
+      # Keep a single most recent source snapshot for troubleshooting a failed run.
+      - name: Select latest diagnostic source on failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from shutil import copy2
+          import os
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          patterns = (
+              "mcarplay-R*-organized-source.zip",
+              "mcarplay-R*-candidate-source.zip",
+              "mcarplay-*-diagnostic-source.zip",
+          )
+          candidates = {
+              path for pattern in patterns for path in root.glob(pattern)
+              if path.is_file()
+          }
+          if candidates:
+              latest = max(candidates, key=lambda p: (p.stat().st_mtime_ns, p.name))
+              dest = root / "mcarplay-failure-source"
+              dest.mkdir(exist_ok=True)
+              copy2(latest, dest / latest.name)
+              print(f"Retaining latest diagnostic source: {latest.name}")
+          else:
+              print("No reconstructed source snapshot is available.")
+          PY
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcarplay-R58.5-0.1.45-failure-diagnostics
+          path: |
+            ${{ runner.temp }}/mcarplay-failure-source/*.zip
+            ${{ runner.temp }}/r58-apk-verification.txt
+            ${{ runner.temp }}/Android-17-*.txt
+            ${{ runner.temp }}/Android-17-emulator.log
             ${{ runner.temp }}/r44-baseline/app/build/test-results/**
             ${{ runner.temp }}/r44-baseline/app/build/reports/lint-results-standardDebug.html
           if-no-files-found: warn
