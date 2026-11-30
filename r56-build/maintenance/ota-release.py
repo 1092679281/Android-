@@ -31,7 +31,7 @@ def stamp(root, tag):
 
 
 def previous_release(pages, requested_tag):
-    _, _, requested = release_version(requested_tag)
+    _, requested_code, _ = release_version(requested_tag)
     releases = []
     for page in pages:
         for release in page:
@@ -39,7 +39,7 @@ def previous_release(pages, requested_tag):
             if release["draft"]:
                 continue
             try:
-                base, _, order = release_version(tag)
+                base, code, order = release_version(tag)
             except ValueError:
                 continue
             names = {f"mcarplay-{base}.apk", f"mcarplay-{tag[1:]}.apk"}
@@ -47,11 +47,13 @@ def previous_release(pages, requested_tag):
             if len(apks) > 1:
                 raise ValueError(f"Ambiguous APK assets in {tag}")
             if apks:
-                releases.append((order, tag, apks[0]))
+                releases.append((code, order, tag, apks[0]))
     if releases:
-        order, tag, apk = max(releases)
-        if requested <= order:
-            raise ValueError(f"OTA tag must advance beyond {tag}")
+        previous_code, _, tag, apk = max(releases)
+        if requested_code <= previous_code:
+            raise ValueError(
+                f"OTA Android versionCode {requested_code} must exceed {previous_code} ({tag}); bump the base version"
+            )
         print(f"{tag}\t{apk}")
 
 

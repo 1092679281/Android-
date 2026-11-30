@@ -88,6 +88,7 @@ PR 的 Android 17 覆盖安装演练使用同一临时证书测试版本递增�
 - [ ] 用实际正式工作流生成 StandardRelease，使用 `apksigner verify --verbose --print-certs` 检查签名。
 - [ ] 确认 APK 签名证书指纹与 `OTA_SIGNER_SHA256` 完全一致。
 - [ ] 确认发布版本的 versionCode 严格递增，且上一版 Release APK 使用相同证书。
+- [ ] 已公开带 APK 的预览版也计入版本门槛。修改 `-test.N` 或去掉后缀时须同时提高基础版本号，才能提高 Android versionCode。
 - [ ] 完成模拟器同签名覆盖安装测试；再由用户确认实际设备迁移方案和车辆验证结果。
 - [ ] 只有全部检查通过，才允许把 Release 草稿公开。
 

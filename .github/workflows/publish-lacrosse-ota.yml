@@ -90,6 +90,8 @@ jobs:
         with:
           path: kit
           persist-credentials: false
+      - name: Test OTA version checks
+        run: python3 kit/r56-build/maintenance/ota-release.test.py
       - name: Download source from successful verification
         uses: actions/download-artifact@v4
         with:
@@ -104,7 +106,7 @@ jobs:
           mkdir -p "$source_dir"
           unzip -q snapshot/mcarplay-0.1.48-candidate-source.zip -d "$source_dir"
           cd "$source_dir"
-          python3 "$GITHUB_WORKSPACE/kit/r56-build/maintenance/cockpit-ota/verify-source.py" . 869 289b4468735cc3e3bdde0b513014d324a1a691f4dae02ce6628b05cbba0e2547
+          python3 "$GITHUB_WORKSPACE/kit/r56-build/maintenance/cockpit-ota/verify-source.py" . 869 e003b36b58193f9fb0d7693bacb4df3e1145cd67b18d2fc2cb733ee216db5606
           bzip2 -dc "$GITHUB_WORKSPACE/kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
           echo 'cff60d48679cbf36629fe4ecba826204a067de75520c3bd6b4cd589646beb984  gradle/verification-metadata.xml' | sha256sum -c
           chmod +x gradlew

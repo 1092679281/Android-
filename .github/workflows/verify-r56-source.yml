@@ -524,6 +524,20 @@ jobs:
           git apply "$patch"
           # Force formatter tasks to rerun after the patch; Gradle's up-to-date cache can otherwise leave stale layout.
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain spotlessApply --rerun-tasks
+          # Spotless can leave the first two operands on one line. Pin the layout
+          # that the ktlint condition-wrapping rule accepts before checking again.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("app/src/main/java/com/mcarplay/app/SessionController.kt")
+          source = path.read_text()
+          joined = 'Bg.run("iap2-mfi-auth-blocked") {\n                                    if (!isDisconnecting() && !connectCancelled &&'
+          wrapped = joined.replace('&& !connectCancelled', '&&\n                                        !connectCancelled')
+          if source.count(joined) == 1 and wrapped not in source:
+              path.write_text(source.replace(joined, wrapped, 1))
+          elif source.count(wrapped) != 1 or joined in source:
+              raise SystemExit("Expected exactly one terminal MFi condition")
+          PY
           # Preserve the post-format source even if the subsequent strict formatter check fails.
           zip -qr "$RUNNER_TEMP/mcarplay-R58.5.4-diagnostic-source.zip" . \
             -x '.git/**' '.gradle/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
@@ -1109,20 +1123,20 @@ jobs:
           set -euo pipefail
           files="$GITHUB_WORKSPACE/kit/r56-build/maintenance/cockpit-ota"
           archive="$files/mcarplay-0.1.48-cockpit.patch.bz2"
-          echo "1cda5092a450340fd52bdc019617ef7e6dbdd25f3947d6843cf824be110920b8  $archive" | sha256sum --check
+          echo "a75f2ec7d42e5872df67840b91f804f8f288987a2bb89246a1e6f0df455567d0  $archive" | sha256sum --check
           patch="$RUNNER_TEMP/mcarplay-cockpit-0.1.48.patch"
           bzip2 -dc "$archive" > "$patch"
-          echo "e53ec36cf8588d2b19a1acaad905da7bdb769c795179ce243b401af5e9b4e826  $patch" | sha256sum --check
+          echo "9fa2bcd4acd47e06e8e4d47dae68d5d472899aa9641fca9e5f5c965bd804b4da  $patch" | sha256sum --check
           git apply --check "$patch"
           git apply "$patch"
           ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain --dependency-verification strict spotlessCheck --rerun-tasks
-          python3 "$files/verify-source.py" . 869 289b4468735cc3e3bdde0b513014d324a1a691f4dae02ce6628b05cbba0e2547
+          python3 "$files/verify-source.py" . 869 e003b36b58193f9fb0d7693bacb4df3e1145cd67b18d2fc2cb733ee216db5606
           candidate_zip="$RUNNER_TEMP/mcarplay-0.1.48-candidate-source.zip"
           zip -qr "$candidate_zip" . \
             -x '.git/**' '.gradle/**' '.kotlin/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
           archived_source="$(mktemp -d)"
           unzip -q "$candidate_zip" -d "$archived_source"
-          python3 "$files/verify-source.py" "$archived_source" 869 289b4468735cc3e3bdde0b513014d324a1a691f4dae02ce6628b05cbba0e2547
+          python3 "$files/verify-source.py" "$archived_source" 869 e003b36b58193f9fb0d7693bacb4df3e1145cd67b18d2fc2cb733ee216db5606
 
       - name: Verify pinned Gradle dependency checksums before Android build
         id: dependency_checksums
