@@ -13,7 +13,7 @@ internal enum class MfiVerificationResult {
 
 /**
  * MFi verifier boundary. The certificate argument is the complete 0xAA01 TLV container and
- * receiverIdentification is the complete 0x1D01 body.
+ * receiverIdentification is the complete 0x1D01 body. Auth-first compatibility uses a separate verifier before that body exists.
  *
  * iAP2 MFi authentication is unidirectional (the phone verifies the accessory and reports 0xAA05).
  * Because an unofficial Android sender does not bundle Apple's proprietary MFi root CA, production
@@ -37,6 +37,20 @@ internal fun interface MfiAuthenticationVerifier {
                 val cert = MfiParameterEvidence.inspectNonEmptyParameter(certificateContainer, expectedParameterId = 0)
                 when {
                     !cert.valid || cert.value == null || receiverIdentification.isEmpty() ->
+                        MfiVerificationResult.CERTIFICATE_REJECTED
+                    challenge.isEmpty() || signature.size < MIN_SIGNATURE_BYTES || signature.all { it == 0.toByte() } ->
+                        MfiVerificationResult.SIGNATURE_REJECTED
+                    else -> MfiVerificationResult.COMPATIBILITY_ACCEPTED
+                }
+            }
+
+
+        /** Compatibility verifier for auth-before-identification order (0xAA00..0xAA05 precedes 0x1D00..0x1D02). */
+        val PRE_IDENTIFICATION_COMPATIBILITY =
+            MfiAuthenticationVerifier { certificateContainer, _, challenge, signature ->
+                val cert = MfiParameterEvidence.inspectNonEmptyParameter(certificateContainer, expectedParameterId = 0)
+                when {
+                    !cert.valid || cert.value == null ->
                         MfiVerificationResult.CERTIFICATE_REJECTED
                     challenge.isEmpty() || signature.size < MIN_SIGNATURE_BYTES || signature.all { it == 0.toByte() } ->
                         MfiVerificationResult.SIGNATURE_REJECTED
