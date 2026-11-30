@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:28" hostname="runnervm0hi8g" time="0.002">
+  <properties/>
+  <testcase name="isolatedMarkerOrCorruptFramesAreNotDetectOnlyEvidence" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.001"/>
+  <testcase name="silentLinkDoesNotCountAsCarPlayStart" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.0"/>
+  <testcase name="onlyTargetCarWithoutAlternativeEvidenceIsStopped" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.0"/>
+  <testcase name="ackOrHeartbeatsAloneAreNotCarPlayStartEvidence" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.001"/>
+  <testcase name="queuedDeadAndExplicitStartRemainDistinct" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.0"/>
+  <testcase name="explicitStartSessionIsStrongEvidenceEvenWithNoOtherFrames" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.0"/>
+  <testcase name="fiveVehicleWindowsReplayAsDetectOnly" classname="com.mcarplay.app.iap2.Iap2AvailabilityProgressTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

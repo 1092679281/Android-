@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.net.NetworkBindingTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:08" hostname="runnervm0hi8g" time="0.005">
+  <properties/>
+  <testcase name="releaseRejectsCallbacksThatArriveAfterUnregistration" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.001"/>
+  <testcase name="cancellingOldRequestCannotReleaseReplacement" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="cancelledCallbackNeverBinds" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="lossAfterProactiveInvalidationIsStillReportedOnce" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="deadNetworkIsNotReusedEvenWhenLossCallbackWasMissed" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="lossOfAnotherNetworkDoesNotClearCurrentBinding" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="lossWithRecreatedNetworkValueClearsProcessBinding" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.001"/>
+  <testcase name="cancellationDuringBindingRollsBackOnlyItsNetwork" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="retiredRequestCannotBindOrClearReplacementNetwork" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.001"/>
+  <testcase name="invalidatedNetworkOfRetiredRequestIsNotReported" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.0"/>
+  <testcase name="failedProcessBindingIsNotReportedAsConnected" classname="com.mcarplay.app.net.NetworkBindingTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

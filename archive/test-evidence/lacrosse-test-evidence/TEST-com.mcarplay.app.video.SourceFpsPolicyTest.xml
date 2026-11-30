@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.SourceFpsPolicyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.001">
+  <properties/>
+  <testcase name="missingReceiverReportDoesNotAssumeItSupports60" classname="com.mcarplay.app.video.SourceFpsPolicyTest" time="0.0"/>
+  <testcase name="receiverLimitWins" classname="com.mcarplay.app.video.SourceFpsPolicyTest" time="0.0"/>
+  <testcase name="malformedWireRateCannotWrapInto60" classname="com.mcarplay.app.video.SourceFpsPolicyTest" time="0.0"/>
+  <testcase name="explicit60WhenReceiverCanAccept60" classname="com.mcarplay.app.video.SourceFpsPolicyTest" time="0.001"/>
+  <testcase name="safeDefaultIs30" classname="com.mcarplay.app.video.SourceFpsPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

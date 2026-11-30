@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.airplay.AirPlayPairingTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:21" hostname="runnervm0hi8g" time="2.368">
+  <properties/>
+  <testcase name="setupCallbackFiresOnlyWhenPairSetupCompletes" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.302"/>
+  <testcase name="shortServerKeyRestartsM1BeforeSubmittingProof" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.96"/>
+  <testcase name="savedVerifyTransportAndBusyFailuresNeverRegisterOrRemoveTrust" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.01"/>
+  <testcase name="pairingResponsesRejectErrorsAndUnexpectedStates" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.004"/>
+  <testcase name="badSetupSignatureIsRejected" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.016"/>
+  <testcase name="repairedTrustReportsTheFreshSetupOnce" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.02"/>
+  <testcase name="pairSetupSucceedsAgainstUnpaddedReceiverEveryTime" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.545"/>
+  <testcase name="tlv8FragmentationRoundTrip" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.002"/>
+  <testcase name="forgottenControllerRepairsTrustOnceOnFreshConnection" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.019"/>
+  <testcase name="fourConnectionsRegisterOnceAndVerifyEveryTime" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.02"/>
+  <testcase name="savedVerifyRejectsChangedReceiverIdentityAndSignature" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.005"/>
+  <testcase name="pairSetupThenPairVerifyAgainstMockReceiver" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.019"/>
+  <testcase name="clientKeysAreAlwaysFullLength" classname="com.mcarplay.app.airplay.AirPlayPairingTest" time="0.444"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

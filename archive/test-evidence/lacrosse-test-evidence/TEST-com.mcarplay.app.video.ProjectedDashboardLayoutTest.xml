@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectedDashboardLayoutTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:20" hostname="runnervm0hi8g" time="0.003">
+  <properties/>
+  <testcase name="mediaButtonOnlyFiresOnMatchingRelease" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.001"/>
+  <testcase name="resetDoesNotEmitMediaAction" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.001"/>
+  <testcase name="sourceTouchCapturesAndClampsDrag" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.0"/>
+  <testcase name="layoutFitsCommonDisplays" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.0"/>
+  <testcase name="unsafeDimensionsFallBack" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.001"/>
+  <testcase name="displayScalingPreservesOutside" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.0"/>
+  <testcase name="backgroundCannotBeginSourceGesture" classname="com.mcarplay.app.video.ProjectedDashboardLayoutTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
