@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:28" hostname="runnervm0hi8g" time="0.065">
+  <properties/>
+  <testcase name="metadataOnlyUpdateChangesPolicyWithoutClosingControlConnection" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.009"/>
+  <testcase name="handoffNeedsRecordAndNetworkAuthenticationAndIsClearedOnClose" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.002"/>
+  <testcase name="winPlayRejectsPlaceholderIdentityBeforeOpeningSetupResources" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.001"/>
+  <testcase name="audioBaselineSwitchRestoresLegacyFallback" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.005"/>
+  <testcase name="unsupportedAndTelephonyOnlyCapabilitiesNeverBecomeMediaBaseline" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.0"/>
+  <testcase name="mdnsRefreshRetainsPrivateBindingAndUpdatesCapabilityFingerprint" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.006"/>
+  <testcase name="bothBluetoothClosePathsHonorConfirmedNetworkHandoff" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.031"/>
+  <testcase name="declaredMediaFormatsDriveReceiverSpecificAudioSelection" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.002"/>
+  <testcase name="oldNetworkLinkCallbacksCannotAuthenticateReplacementConnection" classname="com.mcarplay.app.airplay.ReceiverCompatibilityIntegrationTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.iap2.Iap2LinkEngineTest" tests="30" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:28" hostname="runnervm0hi8g" time="0.024">
+  <properties/>
+  <testcase name="everySynGetsASynAckReply" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="normalLinkRecognizesTheLatestNegotiationSynPayload" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="observedControlDoesNotConfirmWhileStillQueued" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.002"/>
+  <testcase name="initiateFromNegotiatingSendsMarkerAndSynThenReachesNormal" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="newSynInNormalEndsTheOldLinkForBoundedRebuild" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.006"/>
+  <testcase name="observedControlRemainsCorrectAcrossSequenceWrapAndLinkEnd" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.003"/>
+  <testcase name="retransmittedSynKeepsTheSameEcho" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="windowBacklogFlushesAfterAcknowledgement" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="corruptPayloadFollowedByValidFrameDoesNotLoseTheValidFrame" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="partialDetectAndValidControlFrameRemainAligned" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="synAckUsesFreshSequenceNumber" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="normalLinkReplaysTheSameAdoptedSynWithoutResettingTheSession" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="conservativeWindowQueuesExtraFramesAndIgnoresFutureAck" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="boundedBacklogEndsWithoutUnboundedMemoryGrowth" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="malformedRestartSynCannotRetireNormalLink" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="conservativeWindowDoesNotChangeZeroRetransmissionLink" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="stopNegotiationRetriesSilencesResends" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="validAckInSameReadCancelsProbeAndUnscopedEngineDoesNotReply" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="controlPayloadRoundTripBothDirections" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="malformedDetectPrefixDoesNotHideFollowingValidFrame" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="invalidAcknowledgementsNeverRemoveUnsentOrUnconfirmedPackets" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="ackSequenceNeverDuplicatesTheSynAck" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="duplicateFrameIsReAcknowledgedNotRedelivered" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="virtualLinkDoesNotTearDownOnNewSynWithoutRebuildCapability" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="crossedSynRetryWithSameTableBeforeAnyDataIsReEchoed" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.001"/>
+  <testcase name="probeRepliesAreBoundedAndNeverReplayControl" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="corruptedProbeStreakCannotTriggerReply" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="cumulativeAcknowledgementSurvivesSequenceWrap" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.004"/>
+  <testcase name="handshakeReachesNormalOnBothSides" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <testcase name="observedControlNeedsItsOwnValidCumulativeAck" classname="com.mcarplay.app.iap2.Iap2LinkEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

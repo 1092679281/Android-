@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_glass_title">Liquid Glass appearance</string>
+    <string name="ui_glass_tint">Navigation tint: %1$d%%</string>
+</resources>

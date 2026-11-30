@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.transport.Iap2LinkChannelRestartTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:08" hostname="runnervm0hi8g" time="0.012">
+  <properties/>
+  <testcase name="cancellationInterruptsBlockedWriteWithoutWaitingForChannelMonitor" classname="com.mcarplay.app.transport.Iap2LinkChannelRestartTest" time="0.003"/>
+  <testcase name="newSynClosesTheChannelAndSurfacesTheRestartReason" classname="com.mcarplay.app.transport.Iap2LinkChannelRestartTest" time="0.006"/>
+  <testcase name="passiveReceiptTracksRealPeerAckAcrossThreadedLoopback" classname="com.mcarplay.app.transport.Iap2LinkChannelRestartTest" time="0.001"/>
+  <testcase name="closeDiscardsAlreadyBufferedControls" classname="com.mcarplay.app.transport.Iap2LinkChannelRestartTest" time="0.001"/>
+  <testcase name="sendFailsImmediatelyWhenTransportWriteFails" classname="com.mcarplay.app.transport.Iap2LinkChannelRestartTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

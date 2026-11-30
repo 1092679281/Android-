@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionGlassTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.033">
+  <properties/>
+  <testcase name="materialBoundsMatchActualPageGeometry" classname="com.mcarplay.app.video.ProjectionGlassTest" time="0.032"/>
+  <testcase name="pressFeedbackFollowsCapturedBoundsAndCancelsOutside" classname="com.mcarplay.app.video.ProjectionGlassTest" time="0.0"/>
+  <testcase name="motionIsMonotonicAndClamped" classname="com.mcarplay.app.video.ProjectionGlassTest" time="0.0"/>
+  <system-out><![CDATA[Glass geometry: 15695 page configurations
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

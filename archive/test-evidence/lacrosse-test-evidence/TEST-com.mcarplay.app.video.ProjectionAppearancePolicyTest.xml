@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionAppearancePolicyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:20" hostname="runnervm0hi8g" time="0.021">
+  <properties/>
+  <testcase name="randomArtworkCompletionsOnlyAcceptLatestLiveTicket" classname="com.mcarplay.app.video.ProjectionAppearancePolicyTest" time="0.017"/>
+  <testcase name="systemThemeOverridesClockWithFallback" classname="com.mcarplay.app.video.ProjectionAppearancePolicyTest" time="0.001"/>
+  <testcase name="oldArtworkCannotReturnAfterABAOrDisconnect" classname="com.mcarplay.app.video.ProjectionAppearancePolicyTest" time="0.0"/>
+  <testcase name="decodeBudgetRejectsInvalidAndOversizedHeaders" classname="com.mcarplay.app.video.ProjectionAppearancePolicyTest" time="0.003"/>
+  <system-out><![CDATA[Random artwork lifecycle steps: 10000
+Random artwork decode budget configurations: 10000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

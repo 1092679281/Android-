@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.TranscodePolicyTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.032">
+  <properties/>
+  <testcase name="parameterSetsComeFromKeyFrameAccessUnit" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.002"/>
+  <testcase name="annexBSplitHandlesBothStartCodes" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="everyStormNeedsSizeMismatch" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="decoderWaitsWhenNoParameterSetIsKnown" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="transcodesOnlyWhenSourceDiffersFromStream" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.001"/>
+  <testcase name="passatKeyFrameCadenceIsAStorm" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="reprimedIdrGetsCachedParameterSetsAfterAud" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.004"/>
+  <testcase name="steadyOncePerSecondBecomesSustained" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="sourceKeyFrameRequestsAreThrottledWhileWaiting" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="droppedInputWaitsForNextIdr" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="midStreamIdrWithoutInlinePpsUsesParserCache" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.001"/>
+  <testcase name="encoderFpsRespectsReceiverMaxFps" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="resetClearsIdrWaitingAndRequestThrottle" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="occasionalKeyFrameRequestsAreNotAStorm" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.0"/>
+  <testcase name="sourceSizeChangeIsTrackedApartFromStreamSize" classname="com.mcarplay.app.video.TranscodePolicyTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

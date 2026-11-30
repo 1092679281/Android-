@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionMediaPolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.227">
+  <properties/>
+  <testcase name="unavailableControlsAreNotFocusTargets" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.206"/>
+  <testcase name="capabilityChangesRefreshMediaRegionOnly" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.001"/>
+  <testcase name="disablingFocusedControlRequiresAConfirmedFrameAndClearsFocus" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.0"/>
+  <testcase name="unchangedProviderAnchorDoesNotRewindProgressOnPoll" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.0"/>
+  <testcase name="albumAccentIgnoresTransparentAndNeutralPixels" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.001"/>
+  <testcase name="randomAlbumBlendStaysOpaqueAndBounded" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.01"/>
+  <testcase name="playbackClockSurvivesExtremeProviderData" classname="com.mcarplay.app.video.ProjectionMediaPolicyTest" time="0.008"/>
+  <system-out><![CDATA[Random capability/focus configurations: 10000
+Random bounded album palette checks: 10000
+Random playback clock edge cases: 10000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

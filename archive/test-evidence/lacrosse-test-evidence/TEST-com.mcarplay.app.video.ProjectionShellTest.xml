@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionShellTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.054">
+  <properties/>
+  <testcase name="mediaIdentityTriggersDirtyUpdateEvenWithIdenticalTitles" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.0"/>
+  <testcase name="homeAndDockActionsNeverLeakIntoSource" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.001"/>
+  <testcase name="navigationAndMusicUseCorrectIndependentGeometry" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.0"/>
+  <testcase name="randomizedPageBoundsAndHitTargets" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.051"/>
+  <testcase name="metadataEvictionAndUnknownTimestampFailClosed" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.001"/>
+  <testcase name="fullContentRemainsLegacyAspectFit" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.0"/>
+  <testcase name="onlyWrittenFramesUnlockPageInputAndMedia" classname="com.mcarplay.app.video.ProjectionShellTest" time="0.001"/>
+  <system-out><![CDATA[Random valid page layouts: 34700
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionNavigationStatusTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.048">
+  <properties/>
+  <testcase name="recoveryWaitsForPostGapKeyframeTimestamp" classname="com.mcarplay.app.video.ProjectionNavigationStatusTest" time="0.0"/>
+  <testcase name="repeatedGapInvalidatesOldRecoveryFence" classname="com.mcarplay.app.video.ProjectionNavigationStatusTest" time="0.005"/>
+  <testcase name="quietSourceIsNotRecovery" classname="com.mcarplay.app.video.ProjectionNavigationStatusTest" time="0.0"/>
+  <testcase name="fullContentKeepsUnmodifiedVideoGeometry" classname="com.mcarplay.app.video.ProjectionNavigationStatusTest" time="0.0"/>
+  <testcase name="statusCardDoesNotShrinkOrCoverSource" classname="com.mcarplay.app.video.ProjectionNavigationStatusTest" time="0.043"/>
+  <system-out><![CDATA[R42 navigation layouts=13823 cards=4588
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

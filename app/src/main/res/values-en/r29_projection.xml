@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r29_projection_title">CarPlay-style projection (experimental)</string>
+    <string name="r29_projection_desc">Enable the projected home, dashboard, navigation feed, music and clock widgets on the next connection. Turn off to use compatibility projection.</string>
+    <string name="r29_projection_next_connection">Applies on next connection</string>
+    <string name="r34_full_content">Full-screen HD content (experimental)</string>
+    <string name="r34_full_content_desc">Requires experimental projection. Hide the dock and additional panels, and fit live CarWith content to the screen. Reconnect to apply.</string>
+    <string name="r43_navigation_notices">Navigation notification card (experimental)</string>
+    <string name="r43_navigation_notices_desc">Off by default. Shows explicitly classified ongoing navigation notices from supported map apps, with notification access and available space. Addresses may be visible to passengers; no storage or upload.</string>
+    <string name="r44_call_notices">Call status indicator (experimental)</string>
+    <string name="r44_call_notices_desc">Off by default. Android 14 or later; shows explicitly classified incoming or ongoing call notifications from the default dialer with notification access. No caller names, numbers or call controls.</string>
+</resources>

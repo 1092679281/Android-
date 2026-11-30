@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.video.ProjectionFramePacerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:39:21" hostname="runnervm0hi8g" time="0.002">
+  <properties/>
+  <testcase name="burstCoalescesWithoutCatchUp" classname="com.mcarplay.app.video.ProjectionFramePacerTest" time="0.001"/>
+  <testcase name="bitrateAndAvcLevelRespectLimits" classname="com.mcarplay.app.video.ProjectionFramePacerTest" time="0.0"/>
+  <testcase name="unchangedMediaDoesNotUploadTexture" classname="com.mcarplay.app.video.ProjectionFramePacerTest" time="0.001"/>
+  <testcase name="receiverRateCapsTheBudget" classname="com.mcarplay.app.video.ProjectionFramePacerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

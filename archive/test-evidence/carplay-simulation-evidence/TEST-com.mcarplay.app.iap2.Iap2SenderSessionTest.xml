@@ -1,0 +1,1499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.mcarplay.app.iap2.Iap2SenderSessionTest" tests="32" skipped="0" failures="0" errors="0" timestamp="2026-11-25T10:38:29" hostname="runnervm0hi8g" time="39.488">
+  <properties/>
+  <testcase name="knownCarSsidAvoidsCredentiallessAbort" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.001"/>
+  <testcase name="explicitOpenAccessoryConfigurationRemainsJoinable" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.0"/>
+  <testcase name="interruptedPumpExitsInsteadOfSpinning" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="1.321"/>
+  <testcase name="sparseDeclarationsStillSendWifiRequest" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.034"/>
+  <testcase name="incompleteStartSessionKeepsSsidAsKnownOnly" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.011"/>
+  <testcase name="startSessionArrivingDuringAuthenticationOrHidWaitIsPreserved" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.031"/>
+  <testcase name="cheryWifiCallbackPrecedesEndpointHandoffWithoutStartSession" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.011"/>
+  <testcase name="audiSparseEaDeclarationKeepsLegacyTimingAndUsesWifiCredentials" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.024"/>
+  <testcase name="cheryAdvertisedEndpointKeepsItsPortAndLegacyWifiParameters" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.025"/>
+  <testcase name="stopEaSessionsSkipsWhenReceiverOmitsEa01" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="2.314"/>
+  <testcase name="lateStartSessionAfterPhaseOneTriggersEndpointUpdate" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.161"/>
+  <testcase name="linkClosedWhileWaitingForCredentialsDoesNotBlameAvailability" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.006"/>
+  <testcase name="fullDeclarationsWithoutOldProtocolSkipWifiRequest" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.009"/>
+  <testcase name="nulPaddedAddressesAreStrippedCompletely" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.008"/>
+  <testcase name="addressOnlyLateEndpointKeepsKnownSsidWithoutInventingCredentials" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.314"/>
+  <testcase name="credentiallessEndpointPreservesSsidWhitespace" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.001"/>
+  <testcase name="incompleteWifiConfigurationKeepsSsidAsKnownOnly" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="8.004"/>
+  <testcase name="lateWifiConfigurationAfterPhaseOneIsStillDelivered" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.806"/>
+  <testcase name="newProtocolCarWithoutCredentialsKeepsLinkForLateStartSession" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="10.154"/>
+  <testcase name="noCredentialAndNoKnownSsidStillFails" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.0"/>
+  <testcase name="noEaProtocolsMeansNothingToStop" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.007"/>
+  <testcase name="saicAvailabilityIsSentInsideTheCredentialWindowExactlyOnce" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.504"/>
+  <testcase name="interruptedIdentificationWaitEndsWithoutWaitingForTheDeadline" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.002"/>
+  <testcase name="unverifiedRecentInviteKeepsLinkForUserConfirmation" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="3.302"/>
+  <testcase name="fullBringUpAgainstMockAccessory" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.006"/>
+  <testcase name="ctrlInviteWithoutCredentialsKeepsLinkInsteadOfAborting" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.0"/>
+  <testcase name="stopEaSessionsMirrorsStartParamsOnce" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.313"/>
+  <testcase name="passatInviteStopsWaitingForWifiCredentials" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="3.304"/>
+  <testcase name="passatWithoutInviteStillAbortsAtDeadline" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="6.003"/>
+  <testcase name="slowWifiConfigurationTriggersResends" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="2.805"/>
+  <testcase name="stopEaSessionsWithoutReceiveListStopsOnlyWhileLinkAlive" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.006"/>
+  <testcase name="credentiallessFallbackPriorityIsKnownSsidThenStartSessionThenInvite" classname="com.mcarplay.app.iap2.Iap2SenderSessionTest" time="0.001"/>
+  <system-out><![CDATA[PHONE SESSION 保活中（链路保持打开，持续记录配件消息）
+PHONE SESSION 保活线程被中断——链路已关闭
+PHONE SESSION 保活结束（链路断开）
+PHONE2 SESSION 保活中（链路保持打开，持续记录配件消息）
+PHONE2 SESSION 保活线程被中断——链路仍开，放弃保活
+PHONE2 SESSION 保活结束（链路断开）
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Audi_MMI_3315 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0x4301 0xea03
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(5)=0x4e0c 0x4e09 0x4300 0xea00 0xea01
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=UNKNOWN key=audi_mmi_3315_mu_1_mock_manufacturer 依据[清单稀疏且未声明 0x5703/0x5702——不构成「新协议」证据，保守按旧协议（超时兜底）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=00120000417564695f4d4d495f3333313500000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000000800064301ea03000e00074e0c4e094300ea00ea01
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+MOCK got 0x1d02
+MOCK expect 0xaa00
+PHONE iap2 识别为真车系（audi_mmi_3315 mu-1 mock manufacturer）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）
+PHONE iap2 tx=0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=20B（第 1 次，窗口 6000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+PHONE iap2 清单未声明 0x5702/0x5703（收=false 发=false）但画像判 UNKNOWN——仍发 0x5702（清单不完整不能反证「不支持」；车机对未声明消息通常照常处理）
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+PHONE iap2 tx=0x5702
+MOCK expect 0x4300
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+MOCK got 0x4300
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+MOCK got 0x4e0e
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x6801
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x6801
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Audi_MMI_3315 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0x4301 0xea03
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(5)=0x4e0c 0x4e09 0x4300 0xea00 0xea01
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=UNKNOWN key=audi_mmi_3315_mu_1_mock_manufacturer 依据[清单稀疏且未声明 0x5703/0x5702——不构成「新协议」证据，保守按旧协议（超时兜底）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=00120000417564695f4d4d495f3333313500000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000000800064301ea03000e00074e0c4e094300ea00ea01
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 识别为真车系（audi_mmi_3315 mu-1 mock manufacturer）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+MOCK got 0xaa02
+PHONE iap2 tx=0xaa02
+MOCK expect 0xaa05
+PHONE iap2 tx=0xaa02 challenge=20B（第 1 次，窗口 6000ms）
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+PHONE iap2 tx=0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK got 0x4e09
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 清单未声明 0x5702/0x5703（收=false 发=false）但画像判 UNKNOWN——仍发 0x5702（清单不完整不能反证「不支持」；车机对未声明消息通常照常处理）
+PHONE iap2 tx=0x5702
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+PHONE iap2 rx=0x1d01 车机身份 name=CADILLAC_2179 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(11)=0xaa06 0x6800 0x6802 0x6803 0x4c00 0x4c02 0x4c03 0x4c05 0x5000 0x5002 0x4301
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=会发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(9)=0x6801 0x4c01 0x4c04 0x5001 0x4e09 0x4e0a 0x4e0b 0x4e0c 0x4300
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=NEW key=cadillac_2179_mu_1_mock_manufacturer 依据[清单完整（20 项）仍无 0x5703/0x5702——AP 信息由 0x4301 提供]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮不发 0x5702（等 0x4301）
+PHONE iap2 0x1d01 原始体=00120000434144494c4c41435f3231373900000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000001a0006aa066800680268034c004c024c034c055000500243010016000768014c014c0450014e094e0a4e0b4e0c4300001c000a000500000100130001636f6d2e6578616d706c652e656100
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 0x1d01 EA 组件[10] protocol=1 name=com.example.ea
+PHONE iap2 tx=0xaa00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 tx=0xea00（发后不管）
+PHONE iap2 tx=0xea00 startEASession protocol=1 name=com.example.ea
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0xea00
+MOCK got 0xea00
+MOCK expect 0x4300
+PHONE iap2 0x6800 StartHID 声明会发，但 2s 内未到——继续（车机声明与实际行为不一致；HID 不是本应用建立 CarPlay 会话的前置条件）
+PHONE iap2 车机画像判 NEW（依据消息能力清单，非厂商身份）——跳过 0x5702，AP 信息由 0x4301 提供（清单声明 收=false 发=false）
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 自带 AP：SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK got 0x4e0e
+PHONE iap2 不发 0xea01：车机可收清单不含 0xEA01（test）
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Audi_MMI_3315 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0x5703 0xea03
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=不发
+PHONE iap2 0x1d01 原始体=00120000417564695f4d4d495f3333313500000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000000800065703ea03
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 识别为真车系（audi_mmi_3315 mu-1 mock manufacturer）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=20B（第 1 次，窗口 6000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 tx=0x5702
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+PHONE iap2 车机未声明会发 0x4301——跳过等待（AirPlay 端点走 mDNS/网关）
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=1 receipt=null result=LINK_ACTIVITY_NO_START; ACK is not CarPlay authorization
+PHONE iap2 0x4301 未到（车机未声明会发；AirPlay 端点走 mDNS _airplay._tcp）
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=false advertisedAirPlayPort=false
+PHONE iap2 bring-up route=DISCOVER_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+PHONE SESSION 保活中（链路保持打开，持续记录配件消息）
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates) keep-alive bytes=0
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 rx=0x4301（晚到，Phase 1 之后）airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]——交给主控热更新端点/重试配对
+PHONE iap2 rx=0x4301 (CarPlayStartSession) keep-alive bytes=195
+PHONE SESSION 保活结束（链路断开）
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=BMW 87866 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(10)=0xaa01 0xaa03 0x5000 0x5002 0x5200 0x5203 0xae00 0xae02 0x4157 0x4301
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(10)=0xaa00 0xaa02 0xaa04 0xaa05 0xea00 0xea01 0x5001 0x5201 0x4300 0x4e0d
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=NEW key=bmw_87866_mu_1_mock_manufacturer 依据[清单完整（20 项）仍无 0x5703/0x5702——AP 信息由 0x4301 提供]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮不发 0x5702（等 0x4301）
+PHONE iap2 0x1d01 原始体=000e0000424d5720383738363600000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e300000180006aa01aa035000500252005203ae00ae024157430100180007aa00aa02aa04aa05ea00ea015001520143004e0d
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+PHONE iap2 tx=0x4e0a
+MOCK expect 0x4e0a
+PHONE iap2 tx=0x4e09
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 车机画像判 NEW（依据消息能力清单，非厂商身份）——跳过 0x5702，AP 信息由 0x4301 提供（清单声明 收=false 发=false）
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=4 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 自带 AP：SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=MockCarPlay model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 原始体=001000004d6f636b436172506c617900000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x6801
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0xae00 (StartPowerUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x6800 start-hid bytes=24
+PHONE iap2 tx=0x6801
+PHONE iap2 tx=0x5702
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+MOCK expect 0x4300
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(115B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e310000000000 #3=666430303a3a3100000000000000000000000000000000000000000000000000000000000000000000000000000000 #4=02
+PHONE iap2 0x4301 原始体=00770001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001500033139322e3136382e34392e31000000000000330003666430303a3a31000000000000000000000000000000000000000000000000000000000000000000000000000000000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x6801
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=AH4EM-ZXD END 01 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0xaa06 0x4301
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(2)=0x4e09 0x4300
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=UNKNOWN key=ah4em_zxd_end_01_mu_1_mock_manufacturer 依据[清单稀疏且未声明 0x5703/0x5702——不构成「新协议」证据，保守按旧协议（超时兜底）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=00150000414834454d2d5a584420454e4420303100000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e300000080006aa064301000800074e094300
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+PHONE iap2 tx=0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+PHONE iap2 tx=0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 清单未声明 0x5702/0x5703（收=false 发=false）但画像判 UNKNOWN——仍发 0x5702（清单不完整不能反证「不支持」；车机对未声明消息通常照常处理）
+PHONE iap2 tx=0x5702
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+PHONE iap2 车机可收 0x4300 且会发 0x4301（无 0x57xx、无 EA）——已在 0x5702 之后立即发出
+MOCK got 0x4300
+PHONE iap2 rx=0x4301 (CarPlayStartSession)，非预期，暂存待后续消费
+PHONE iap2 0x4301 已到（早于 0x5703）——停止等待旧协议凭据，改用 0x4301 自带 AP 信息
+PHONE iap2 0x5703 三段救援（问候/0x5702 重发）后仍未到达——改走 0x4300/0x4301（新版协议自带 AP 信息）
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(40B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #3=3139322e3136382e34392e3100 #3=666430303a3a3100
+PHONE iap2 0x4301 无线组只有 SSID，缺少安全类型/密码——按 KNOWN_SSID 交给主控核对
+PHONE iap2 0x4301 原始体=002c0001000b00004d6f636b415000001100033139322e3136382e34392e3100000c0003666430303a3a3100000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=KNOWN_SSID startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+PHONE SESSION 保活中（链路保持打开，持续记录配件消息）
+PHONE iap2 rx=0x5703（晚到，Phase 1 之后）SSID 已读取 channel=36 security=2 psk=***——本轮首个完整凭据，交给主控绑 WiFi/接邀请
+PHONE iap2 rx=0x5703 (AccessoryWiFiConfiguration) keep-alive bytes=43
+PHONE SESSION 保活结束（链路断开）
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=CADILLAC_2179 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(11)=0xaa06 0x6800 0x6802 0x6803 0x4c00 0x4c02 0x4c03 0x4c05 0x5000 0x5002 0x4301
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=会发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(9)=0x6801 0x4c01 0x4c04 0x5001 0x4e09 0x4e0a 0x4e0b 0x4e0c 0x4300
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=NEW key=cadillac_2179_mu_1_mock_manufacturer 依据[清单完整（20 项）仍无 0x5703/0x5702——AP 信息由 0x4301 提供]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮不发 0x5702（等 0x4301）
+PHONE iap2 0x1d01 原始体=00120000434144494c4c41435f3231373900000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000001a0006aa066800680268034c004c024c034c055000500243010016000768014c014c0450014e094e0a4e0b4e0c4300
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x4300
+PHONE iap2 0x6800 StartHID 声明会发，但 2s 内未到——继续（车机声明与实际行为不一致；HID 不是本应用建立 CarPlay 会话的前置条件）
+PHONE iap2 车机画像判 NEW（依据消息能力清单，非厂商身份）——跳过 0x5702，AP 信息由 0x4301 提供（清单声明 收=false 发=false）
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=1 receipt=null result=LINK_ACTIVITY_NO_START; ACK is not CarPlay authorization
+PHONE iap2 0x4301 在 8s 窗口内未到（车机声明会发——可能稍后补发，保活期间收到会重新触发配对）——先用 mDNS/网关
+PHONE iap2 0x4301 窗口内未到但车机声明会发——不拆链，返回空端点进入保活；晚到 0x4301 将重新触发配对（Audi MMI 9310 先例：2 分 35 秒）
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=NONE startSession=false advertisedAirPlayPort=false
+PHONE iap2 bring-up route=WAIT_FOR_WIFI_EVIDENCE MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK got 0x4e0e
+PHONE SESSION 保活中（链路保持打开，持续记录配件消息）
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 自带 AP：SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 0x4301 自带 AP 信息：SSID 已读取——已缓存，供后续 0x5703/0x4301 复用
+PHONE iap2 rx=0x4301（晚到，Phase 1 之后）airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]——交给主控热更新端点/重试配对
+PHONE iap2 rx=0x4301 (CarPlayStartSession) keep-alive bytes=195
+PHONE SESSION 保活结束（链路断开）
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=MockCarPlay model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 原始体=001000004d6f636b436172506c617900000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0xae00 (StartPowerUpdates)，非预期，暂存待后续消费
+MOCK expect 0x6801
+PHONE iap2 rx=0x6800 start-hid bytes=24
+PHONE iap2 tx=0x6801
+PHONE iap2 tx=0x5702
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK got 0x4e0e
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=AH4EM-ZXD END 01 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0xaa06 0x4301
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(2)=0x4e09 0x4300
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=UNKNOWN key=ah4em_zxd_end_01_mu_1_mock_manufacturer 依据[清单稀疏且未声明 0x5703/0x5702——不构成「新协议」证据，保守按旧协议（超时兜底）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=00150000414834454d2d5a584420454e4420303100000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e300000080006aa064301000800074e094300
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 清单未声明 0x5702/0x5703（收=false 发=false）但画像判 UNKNOWN——仍发 0x5702（清单不完整不能反证「不支持」；车机对未声明消息通常照常处理）
+PHONE iap2 tx=0x5702
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+PHONE iap2 车机可收 0x4300 且会发 0x4301（无 0x57xx、无 EA）——已在 0x5702 之后立即发出
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+MOCK got 0x4300
+PHONE iap2 rx=0x4301 (CarPlayStartSession)，非预期，暂存待后续消费
+PHONE iap2 0x4301 已到（早于 0x5703）——停止等待旧协议凭据，改用 0x4301 自带 AP 信息
+PHONE iap2 0x5703 三段救援（问候/0x5702 重发）后仍未到达——改走 0x4300/0x4301（新版协议自带 AP 信息）
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=4 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 自带 AP：SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+MOCK got 0xaa02
+MOCK expect 0xaa05
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=MockCarPlay model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 原始体=001000004d6f636b436172506c617900000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x6801
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0xae00 (StartPowerUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x6800 start-hid bytes=24
+PHONE iap2 tx=0x6801
+PHONE iap2 tx=0x5702
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+MOCK expect 0x4300
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Audi_MMI_3315 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0x4301 0xea03
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=会发
+PHONE iap2 0x1d01 车机可收清单(5)=0x4e0c 0x4e09 0x4300 0xea00 0xea01
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=UNKNOWN key=audi_mmi_3315_mu_1_mock_manufacturer 依据[清单稀疏且未声明 0x5703/0x5702——不构成「新协议」证据，保守按旧协议（超时兜底）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=不收 回 WiFi 配置(0x5703)=不发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=00120000417564695f4d4d495f3333313500000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000000800064301ea03000e00074e0c4e094300ea00ea010022000a000500000100190001636f6d2e617564692e6370702e65616461746130000022000b000500000200190001636f6d2e617564692e6370702e6561646174613100
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 0x1d01 EA 组件[10] protocol=1 name=com.audi.cpp.eadata0
+PHONE iap2 0x1d01 EA 组件[11] protocol=2 name=com.audi.cpp.eadata1
+PHONE iap2 识别为真车系（audi_mmi_3315 mu-1 mock manufacturer）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 tx=0xaa00
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=20B（第 1 次，窗口 6000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 tx=0xea00（发后不管）
+PHONE iap2 tx=0xea00 startEASession protocol=1 name=com.audi.cpp.eadata0
+PHONE iap2 tx=0xea00（发后不管）
+PHONE iap2 tx=0xea00 startEASession protocol=2 name=com.audi.cpp.eadata1
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0xea00
+MOCK got 0xea00
+MOCK expect 0xea00
+MOCK got 0xea00
+MOCK expect 0x5702
+PHONE iap2 rx=0xea03 EA 会话已打开（11B params=0:1 1:0）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 清单未声明 0x5702/0x5703（收=false 发=false）但画像判 UNKNOWN——仍发 0x5702（清单不完整不能反证「不支持」；车机对未声明消息通常照常处理）
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 tx=0x5702
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+MOCK expect 0x4e0e
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK got 0x4e0e
+PHONE iap2 tx=0xea01（发后不管）
+PHONE iap2 tx=0xea01（发后不管）
+PHONE iap2 tx=0xea01 stopEASession 2/2 条（test；对端上一帧距今 0ms）
+PHONE iap2 不发 0xea01：已发过 0xEA01（again）
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Volkswagen model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0xaa06 0x5703
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=不发
+PHONE iap2 0x1d01 车机可收清单(4)=0x4e0c 0x4e0d 0x4e0e 0x5702
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=LEGACY key=volkswagen_mu_1_mock_manufacturer 依据[清单声明 0x5703/0x5702（旧协议在场）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=可收 回 WiFi 配置(0x5703)=会发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=000f0000566f6c6b73776167656e00000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e300000080006aa065703000c00074e0c4e0d4e0e5702
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+PHONE iap2 tx=0x4e0d
+MOCK got 0x4e0d
+PHONE iap2 tx=0x4e0a
+MOCK expect 0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+MOCK got 0x4e0c
+MOCK expect 0x5702
+PHONE iap2 tx=0x5702
+MOCK got 0x5702
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 0x5703 1.5s 未到——重发设备状态问候，继续等待
+PHONE iap2 tx=0x5702
+PHONE iap2 0x5702 重发一次（首次仅链路 ACK）
+PHONE iap2 0x5703 未到但已收到 ctrl 邀请——停止等待凭据，转入兜底
+PHONE iap2 0x5703 三段救援（问候/0x5702 重发）后仍未到达——改走 0x4300/0x4301（新版协议自带 AP 信息）
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+PHONE iap2 车机未声明会发 0x4301——跳过等待（AirPlay 端点走 mDNS/网关）
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=0 receipt=null result=LINK_SILENT; ACK is not CarPlay authorization
+PHONE iap2 0x4301 未到（车机未声明会发；AirPlay 端点走 mDNS _airplay._tcp）
+PHONE iap2 无 0x5703/0x4301，但车机已在 WiFi 上发过 ctrl 邀请——不拆链，返回空端点，由主控按手机当前 WiFi 接邀请
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=NONE startSession=false advertisedAirPlayPort=false
+PHONE iap2 bring-up route=WAIT_FOR_WIFI_EVIDENCE MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Volkswagen model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0xaa06 0x5703
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=不发
+PHONE iap2 0x1d01 车机可收清单(4)=0x4e0c 0x4e0d 0x4e0e 0x5702
+PHONE IAPLINK: 链路代际判定 = EVENT_LINK（AirPlay 阶段据此分派 marker 策略）
+PHONE PROFILE: era=UNKNOWN wifiGen=LEGACY key=volkswagen_mu_1_mock_manufacturer 依据[清单声明 0x5703/0x5702（旧协议在场）]
+PHONE iap2 0x1d01 协议代际：请求 WiFi 配置(0x5702)=可收 回 WiFi 配置(0x5703)=会发 → 本轮发 0x5702（清单不全也发）
+PHONE iap2 0x1d01 原始体=000f0000566f6c6b73776167656e00000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e300000080006aa065703000c00074e0c4e0d4e0e5702
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+PHONE iap2 tx=0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+PHONE iap2 tx=0x4e0c
+MOCK got 0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK expect 0x5702
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 tx=0x5702
+MOCK got 0x5702
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 0x5703 1.5s 未到——重发设备状态问候，继续等待
+PHONE iap2 tx=0x5702
+PHONE iap2 0x5702 重发一次（首次仅链路 ACK）
+PHONE iap2 0x5703 三段救援（问候/0x5702 重发）后仍未到达——改走 0x4300/0x4301（新版协议自带 AP 信息）
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+PHONE iap2 车机未声明会发 0x4301——跳过等待（AirPlay 端点走 mDNS/网关）
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=0 receipt=null result=LINK_SILENT; ACK is not CarPlay authorization
+PHONE iap2 0x4301 未到（车机未声明会发；AirPlay 端点走 mDNS _airplay._tcp）
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=MockCarPlay model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 原始体=001000004d6f636b436172506c617900000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 tx=0xaa00
+MOCK got 0x1d02
+MOCK expect 0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=32B（第 1 次，窗口 3000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+PHONE iap2 tx=0x4e09
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x6801
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0xae00 (StartPowerUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x6800 start-hid bytes=24
+PHONE iap2 tx=0x6801
+PHONE iap2 tx=0x5702
+MOCK got 0x6801
+MOCK expect 0x5702
+MOCK got 0x5702
+MOCK expect 0x4e0d
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 0x5703 1.5s 未到——重发设备状态问候，继续等待
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0x5702
+PHONE iap2 tx=0x5702
+PHONE iap2 0x5702 重发一次（首次仅链路 ACK）
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+MOCK got 0x4300
+MOCK expect 0x4e0e
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=2 receipt=null result=START_SESSION; ACK is not CarPlay authorization
+PHONE iap2 0x4301 顶层参数: #1(72B) #2(4B) #3(15B) #4(77B) #5(7B)
+PHONE iap2 0x4301 无线组参数: #0=4d6f636b415000 #1=7365637265742d7061737370687261736500 #2=24 #3=3139322e3136382e34392e3100 #3=666430303a3a3100 #4=02
+PHONE iap2 0x4301 原始体=004c0001000b00004d6f636b415000001600017365637265742d70617373706872617365000005000224001100033139322e3136382e34392e3100000c0003666430303a3a31000005000402000800020000c000001300036d6f636b2d6465766963652d69640000510004616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161617075626c69636b657968657800000b00053536302e323000
+PHONE iap2 rx=0x4301 airPlayPort=49152 device=mock-device-id publicKey=aaaaaaaaaaaaaaaa… srcvers=560.20 ips=[192.168.49.1, fd00::1]
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=true advertisedAirPlayPort=true
+MOCK got 0x4e0e
+PHONE iap2 bring-up route=DIRECT_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK expect 0x1d00
+PHONE iap2 link ready peerMaxControl=65525
+PHONE iap2 tx=0x1d00
+MOCK got 0x1d00
+MOCK expect 0x1d02
+PHONE iap2 rx=0x1d01 车机身份 name=Audi_MMI_3315 model=MU-1 manufacturer=Mock Manufacturer
+PHONE iap2 0x1d01 车机发送清单(2)=0x5703 0xea03
+PHONE iap2 0x1d01 可选消息声明：StartHID(0x6800)=不发 CarPlayStartSession(0x4301)=不发
+PHONE iap2 0x1d01 原始体=00120000417564695f4d4d495f3333313500000900014d552d3100001600024d6f636b204d616e75666163747572657200000d0004746573742d312e3000000800065703ea030022000a000500000100190001636f6d2e617564692e6370702e6561646174613000
+PHONE iap2 tx=0x1d02
+PHONE iap2 tx=0x1d02 identification-accepted
+PHONE iap2 0x1d01 EA 组件[10] protocol=1 name=com.audi.cpp.eadata0
+PHONE iap2 识别为真车系（audi_mmi_3315 mu-1 mock manufacturer）——MFi 首选 20B（真 iPhone 实录长度；32B 对真车处置不稳定）
+MOCK got 0x1d02
+MOCK expect 0xaa00
+PHONE iap2 tx=0xaa00
+MOCK got 0xaa00
+MOCK expect 0xaa02
+PHONE iap2 rx=0xaa01 certificate bytes=68（跳过校验）
+PHONE iap2 tx=0xaa02
+PHONE iap2 tx=0xaa02 challenge=20B（第 1 次，窗口 6000ms）
+MOCK got 0xaa02
+MOCK expect 0xaa05
+PHONE iap2 rx=0xaa03 signature bytes=74（跳过校验）
+PHONE iap2 MFi response observed; not cryptographically verified; no success memory written
+PHONE iap2 tx=0xaa05
+PHONE iap2 tx=0xaa05 compatibility signal; evidence=RESPONSE_UNVERIFIED; certificate/signature NOT verified; peer acceptance NOT established
+PHONE iap2 tx=0x4e0d
+PHONE iap2 tx=0x4e0a
+PHONE iap2 tx=0x4e09
+PHONE iap2 tx=0x4e0b
+PHONE iap2 tx=0x4e0c
+PHONE iap2 设备状态问候实际排队=0x4e0d/0x4e0a/0x4e09/0x4e0b/0x4e0c（按明示清单过滤可选项；无会话启动保证）
+PHONE iap2 tx=0xea00（发后不管）
+PHONE iap2 tx=0xea00 startEASession protocol=1 name=com.audi.cpp.eadata0
+MOCK got 0xaa05
+MOCK expect 0x4e0d
+MOCK got 0x4e0d
+MOCK expect 0x4e0a
+MOCK got 0x4e0a
+MOCK expect 0x4e09
+MOCK got 0x4e09
+MOCK expect 0x4e0b
+MOCK got 0x4e0b
+MOCK expect 0x4e0c
+MOCK got 0x4e0c
+MOCK expect 0xea00
+MOCK got 0xea00
+MOCK expect 0x5702
+PHONE iap2 rx=0xea03 EA 会话已打开（11B params=0:1 1:0）
+PHONE iap2 车机未声明会发 0x6800 StartHID——跳过 2s 等待
+PHONE iap2 tx=0x5702
+MOCK got 0x5702
+MOCK expect 0x4300
+PHONE iap2 rx=0x5000 (StartNowPlayingUpdates)，非预期，暂存待后续消费
+PHONE iap2 rx=0x5703 SSID 已读取 channel=36 security=2 psk=***
+PHONE iap2 tx=0x4300（发后不管）
+PHONE iap2 0x4300 形态=SINGLE_GROUP (E2LB 实验开关=false；未证实车机已接受)
+PHONE iap2 0x4300 已提交链路发送（awaitAck=false）；尚无证据证明车机应用层认可或已开启 CarPlay
+PHONE iap2 车机未声明会发 0x4301——跳过等待（AirPlay 端点走 mDNS/网关）
+PHONE LINK-PARSER 0x4300 window: DETECT=0 badHeader=0 badPayload=0 badLength=0 noiseBytes=0
+PHONE iap2 0x4300 observation: peerFrames=0 receipt=null result=LINK_SILENT; ACK is not CarPlay authorization
+PHONE iap2 0x4301 未到（车机未声明会发；AirPlay 端点走 mDNS _airplay._tcp）
+PHONE iap2 tx=0x4e0e（发后不管）
+PHONE iap2 0x4e0d/0x4e0e/0x4300 —— Phase 1 结束：wifiSource=ACCESSORY startSession=false advertisedAirPlayPort=false
+PHONE iap2 bring-up route=DISCOVER_AFTER_WIFI_BIND MFi=RESPONSE_UNVERIFIED (route is not network authorization or successful CarPlay display)
+MOCK got 0x4300
+MOCK expect 0x4e0e
+MOCK got 0x4e0e
+PHONE iap2 不发 0xea01：链路已关（closed）
+]]></system-out>
+  <system-err><![CDATA[Exception in thread "Thread-17" java.lang.IllegalStateException: mock timed out waiting 0x4300
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expectFrame(Iap2SenderSessionTest.kt:1586)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expect(Iap2SenderSessionTest.kt:1579)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.run(Iap2SenderSessionTest.kt:1426)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest.startSessionArrivingDuringAuthenticationOrHidWaitIsPreserved$lambda$4(Iap2SenderSessionTest.kt:62)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "Thread-18" java.lang.IllegalStateException: mock timed out waiting 0x4e0e
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expectFrame(Iap2SenderSessionTest.kt:1586)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expect(Iap2SenderSessionTest.kt:1579)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.run(Iap2SenderSessionTest.kt:1431)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest.startSessionArrivingDuringAuthenticationOrHidWaitIsPreserved$lambda$4(Iap2SenderSessionTest.kt:62)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "mock-accessory-audi" java.lang.IllegalStateException: mock timed out waiting 0x4e0e
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expectFrame(Iap2SenderSessionTest.kt:1586)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expect(Iap2SenderSessionTest.kt:1579)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.run(Iap2SenderSessionTest.kt:1431)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest.audiSparseEaDeclarationKeepsLegacyTimingAndUsesWifiCredentials$lambda$47(Iap2SenderSessionTest.kt:591)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "mock-accessory" java.lang.IllegalStateException: mock timed out waiting 0x4e0e
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expectFrame(Iap2SenderSessionTest.kt:1586)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expect(Iap2SenderSessionTest.kt:1579)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.run(Iap2SenderSessionTest.kt:1431)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest.fullDeclarationsWithoutOldProtocolSkipWifiRequest$lambda$38(Iap2SenderSessionTest.kt:437)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "mock-accessory" java.lang.IllegalStateException: mock timed out waiting 0x4e0e
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expectFrame(Iap2SenderSessionTest.kt:1586)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expect(Iap2SenderSessionTest.kt:1579)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.run(Iap2SenderSessionTest.kt:1431)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest.nulPaddedAddressesAreStrippedCompletely$lambda$73(Iap2SenderSessionTest.kt:948)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "mock-accessory" java.lang.IllegalStateException: mock timed out waiting 0x4e0e
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expectFrame(Iap2SenderSessionTest.kt:1586)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.expect(Iap2SenderSessionTest.kt:1579)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest$MockAccessory.run(Iap2SenderSessionTest.kt:1431)
+	at com.mcarplay.app.iap2.Iap2SenderSessionTest.fullBringUpAgainstMockAccessory$lambda$7(Iap2SenderSessionTest.kt:91)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+]]></system-err>
+</testsuite>
