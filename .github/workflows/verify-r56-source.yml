@@ -1100,9 +1100,33 @@ jobs:
               raise SystemExit("Phase 2c.5 source and OTA archive do not match")
           PY
 
+      - name: Apply the 0.1.48 cockpit to the verified maintenance source
+        id: cockpit048
+        if: ${{ steps.phase2c5.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/r44-baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          files="$GITHUB_WORKSPACE/kit/r56-build/maintenance/cockpit-ota"
+          archive="$files/mcarplay-0.1.48-cockpit.patch.bz2"
+          echo "1cda5092a450340fd52bdc019617ef7e6dbdd25f3947d6843cf824be110920b8  $archive" | sha256sum --check
+          patch="$RUNNER_TEMP/mcarplay-cockpit-0.1.48.patch"
+          bzip2 -dc "$archive" > "$patch"
+          echo "e53ec36cf8588d2b19a1acaad905da7bdb769c795179ce243b401af5e9b4e826  $patch" | sha256sum --check
+          git apply --check "$patch"
+          git apply "$patch"
+          ./gradlew -Pmcarplay.releaseTag= --no-daemon --console=plain --dependency-verification strict spotlessCheck --rerun-tasks
+          python3 "$files/verify-source.py" . 869 289b4468735cc3e3bdde0b513014d324a1a691f4dae02ce6628b05cbba0e2547
+          candidate_zip="$RUNNER_TEMP/mcarplay-0.1.48-candidate-source.zip"
+          zip -qr "$candidate_zip" . \
+            -x '.git/**' '.gradle/**' '.kotlin/**' 'build/**' '*/build/**' 'local.properties' '*/__pycache__/**' 'gradle/verification-metadata.xml'
+          archived_source="$(mktemp -d)"
+          unzip -q "$candidate_zip" -d "$archived_source"
+          python3 "$files/verify-source.py" "$archived_source" 869 289b4468735cc3e3bdde0b513014d324a1a691f4dae02ce6628b05cbba0e2547
+
       - name: Verify pinned Gradle dependency checksums before Android build
         id: dependency_checksums
-        if: ${{ steps.phase2c5.outcome == 'success' }}
+        if: ${{ steps.cockpit048.outcome == 'success' }}
         working-directory: ${{ runner.temp }}/r44-baseline
         shell: bash
         run: |
@@ -1145,7 +1169,7 @@ jobs:
             badging="$("$aapt" dump badging "$file")"
             printf '\nVariant: %s\n%s\n' "$variant" "$file" >> "$report"
             printf '%s\n' "$badging" | grep "^package:" | tee -a "$report"
-            printf '%s\n' "$badging" | grep "^package: name='$pkg' versionCode='1450000' versionName='0\.1\.45[^']*-debug'"
+            printf '%s\n' "$badging" | grep "^package: name='$pkg' versionCode='1480000' versionName='0\.1\.48[^']*-debug'"
             "$signer" verify --verbose --print-certs "$file" >> "$report"
             sha256sum "$file" | tee -a "$report"
           }
@@ -1214,9 +1238,9 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: mcarplay-R58.5-0.1.45-candidate-source-and-debug-apks
+          name: mcarplay-0.1.48-candidate-source-and-debug-apks
           path: |
-            ${{ runner.temp }}/mcarplay-R58.5-0.1.45-candidate-source.zip
+            ${{ runner.temp }}/mcarplay-0.1.48-candidate-source.zip
             ${{ runner.temp }}/r58-apk-verification.txt
             ${{ runner.temp }}/Android-17-*.txt
             ${{ runner.temp }}/Android-17-emulator.log
@@ -1263,7 +1287,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: mcarplay-R58.5-0.1.45-failure-diagnostics
+          name: mcarplay-0.1.48-failure-diagnostics
           path: |
             ${{ runner.temp }}/mcarplay-failure-source/*.zip
             ${{ runner.temp }}/r58-apk-verification.txt

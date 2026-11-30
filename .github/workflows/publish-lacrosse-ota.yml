@@ -17,13 +17,17 @@ on:
       - "r56-build/maintenance/r58.5.11/**"
       - "r56-build/maintenance/phase-2c3/**"
       - "r56-build/maintenance/phase-2c4/**"
+      - "r56-build/maintenance/cockpit-ota/**"
       - "r56-build/maintenance/phase-2c5/**"
   push:
     tags: ['v*']
+    branches: [maintenance/r58.5-lifecycle-and-identity]
+    paths:
+      - "r56-build/maintenance/cockpit-ota/mcarplay-0.1.48-cockpit.patch.bz2"
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'OTA version tag, for example v0.1.46-test.1'
+        description: 'OTA version tag, for example v0.1.48'
         required: true
         type: string
 
@@ -36,6 +40,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  signing-inputs:
+    if: ${{ github.event_name != 'pull_request' && github.repository == '1092679281/Android-' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check persistent signing configuration
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          OTA_SIGNER_SHA256: ${{ vars.OTA_SIGNER_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in RELEASE_KEYSTORE_B64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing persistent release-signing input $name"
+              missing=1
+            fi
+          done
+          if [[ ! "$OTA_SIGNER_SHA256" =~ ^[a-fA-F0-9]{64}$ ]]; then
+            echo "::error::OTA_SIGNER_SHA256 must identify the existing release certificate."
+            missing=1
+          fi
+          test "$missing" -eq 0
+          echo "Persistent signing input names and fingerprint format are present."
+
   verified-source:
     if: ${{ github.repository == '1092679281/Android-' }}
     permissions:
@@ -44,12 +76,15 @@ jobs:
     uses: ./.github/workflows/verify-r56-source.yml
 
   package:
-    needs: verified-source
-    if: ${{ needs.verified-source.result == 'success' }}
+    needs: [verified-source, signing-inputs]
+    if: ${{
+      always() && !cancelled() && needs.verified-source.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.signing-inputs.result == 'success')
+      }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      OTA_TAG: ${{ github.event_name == 'pull_request' && 'v0.1.46-test.1' || inputs.release_tag || github.ref_name }}
+      OTA_TAG: ${{ github.event_name == 'pull_request' && 'v0.1.49-test.1' || inputs.release_tag || (github.ref_type == 'branch' && 'v0.1.48') || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,7 +93,7 @@ jobs:
       - name: Download source from successful verification
         uses: actions/download-artifact@v4
         with:
-          name: mcarplay-R58.5-0.1.45-candidate-source-and-debug-apks
+          name: mcarplay-0.1.48-candidate-source-and-debug-apks
           github-token: ${{ github.token }}
           path: snapshot
       - name: Verify and restore OTA source and Gradle checksums
@@ -67,29 +102,9 @@ jobs:
           set -euo pipefail
           source_dir="$RUNNER_TEMP/ota-source"
           mkdir -p "$source_dir"
-          unzip -q snapshot/mcarplay-R58.5-0.1.45-candidate-source.zip -d "$source_dir"
+          unzip -q snapshot/mcarplay-0.1.48-candidate-source.zip -d "$source_dir"
           cd "$source_dir"
-          python3 - <<'PY'
-          from hashlib import sha256
-          from pathlib import Path
-          files = sorted(path for path in Path(".").rglob("*") if path.is_file())
-          digest = sha256()
-          for path in files:
-              relative = path.as_posix()
-              content = path.read_bytes()
-              # Match the canonical source fingerprint used by verify-r56-source.yml.
-              # Spotless accepts one whitespace-only wrapping variant in this predicate.
-              if relative == "app/src/main/java/com/mcarplay/app/SessionController.kt":
-                  content = content.replace(
-                      b"if (!isDisconnecting() &&\n                                        !connectCancelled &&",
-                      b"if (!isDisconnecting() && !connectCancelled &&",
-                  )
-              digest.update(relative.encode() + b"\0" + sha256(content).digest() + b"\n")
-          actual = digest.hexdigest()
-          print(f"Verified OTA source: files={len(files)} tree_sha256={actual}")
-          if len(files) != 861 or actual != "cb3df838320237e00c500aa28131422626960ace8ea65827528f83fd8b8c2760":
-              raise SystemExit("Unexpected OTA source fingerprint")
-          PY
+          python3 "$GITHUB_WORKSPACE/kit/r56-build/maintenance/cockpit-ota/verify-source.py" . 869 289b4468735cc3e3bdde0b513014d324a1a691f4dae02ce6628b05cbba0e2547
           bzip2 -dc "$GITHUB_WORKSPACE/kit/r56-build/maintenance/R58.5-gradle-verification-metadata.xml.bz2" > gradle/verification-metadata.xml
           echo 'cff60d48679cbf36629fe4ecba826204a067de75520c3bd6b4cd589646beb984  gradle/verification-metadata.xml' | sha256sum -c
           chmod +x gradlew
@@ -121,7 +136,7 @@ jobs:
           export OTA_SIGNER_SHA256="$(keytool -exportcert -keystore "$MCARPLAY_KEYSTORE_FILE" -alias "$KEY_ALIAS" \
             -storepass:env KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)"
           helper=kit/r56-build/maintenance/ota-release.sh
-          bash "$helper" "$RUNNER_TEMP/ota-source" v0.1.45-test.1 "$RUNNER_TEMP/ota-before"
+          bash "$helper" "$RUNNER_TEMP/ota-source" v0.1.48-test.1 "$RUNNER_TEMP/ota-before"
           bash "$helper" "$RUNNER_TEMP/ota-source" "$OTA_TAG" "$RUNNER_TEMP/ota-after"
       - name: Verify Android 17 updates the existing installation
         if: github.event_name == 'pull_request'
@@ -157,14 +172,14 @@ jobs:
           done
           test "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1
           test "$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')" = 37
-          "$adb" install "$RUNNER_TEMP/ota-before/mcarplay-0.1.45.apk"
+          "$adb" install "$RUNNER_TEMP/ota-before/mcarplay-0.1.48.apk"
           "$adb" shell am start -W -n com.mcarplay.app/.MainActivity | grep -F 'Status: ok'
           "$adb" shell pm grant com.mcarplay.app android.permission.POST_NOTIFICATIONS
           "$adb" shell dumpsys package com.mcarplay.app > "$RUNNER_TEMP/ota-before-package.txt"
-          "$adb" install -r "$RUNNER_TEMP/ota-after/mcarplay-0.1.46.apk"
+          "$adb" install -r "$RUNNER_TEMP/ota-after/mcarplay-0.1.49.apk"
           "$adb" shell dumpsys package com.mcarplay.app > "$RUNNER_TEMP/ota-after-package.txt"
-          grep -F 'versionCode=1450000 ' "$RUNNER_TEMP/ota-before-package.txt"
-          grep -F 'versionCode=1460000 ' "$RUNNER_TEMP/ota-after-package.txt"
+          grep -F 'versionCode=1480000 ' "$RUNNER_TEMP/ota-before-package.txt"
+          grep -F 'versionCode=1490000 ' "$RUNNER_TEMP/ota-after-package.txt"
           grep -F 'android.permission.POST_NOTIFICATIONS: granted=true' "$RUNNER_TEMP/ota-after-package.txt"
           diff <(grep -E '^[[:space:]]+(firstInstallTime|userId|appId)=' "$RUNNER_TEMP/ota-before-package.txt") \
             <(grep -E '^[[:space:]]+(firstInstallTime|userId|appId)=' "$RUNNER_TEMP/ota-after-package.txt")
@@ -200,6 +215,25 @@ jobs:
           printf '%s' "$RELEASE_KEYSTORE" | base64 --decode > "$MCARPLAY_KEYSTORE_FILE"
           unset RELEASE_KEYSTORE
           bash kit/r56-build/maintenance/ota-release.sh "$RUNNER_TEMP/ota-source" "$OTA_TAG" "$RUNNER_TEMP/ota-dist"
+      - name: Verify the latest published APK uses the same signing certificate
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OTA_SIGNER_SHA256: ${{ vars.OTA_SIGNER_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            python3 kit/r56-build/maintenance/ota-release.py previous "$OTA_TAG")"
+          if [[ -n "$previous" ]]; then
+            IFS=$'	' read -r previous_tag previous_apk <<< "$previous"
+            gh release download "$previous_tag" --repo "$GITHUB_REPOSITORY" --pattern "$previous_apk" --dir "$RUNNER_TEMP/ota-previous"
+            previous_cert="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/ota-previous/$previous_apk" |
+              sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p')"
+            [[ "${previous_cert,,}" == "${OTA_SIGNER_SHA256,,}" ]] || {
+              echo '::error::The latest published APK uses another certificate.'; exit 1;
+            }
+          fi
       - name: Upload verified signed OTA package
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
@@ -210,7 +244,7 @@ jobs:
 
   draft:
     needs: package
-    if: ${{ github.event_name == 'push' && github.repository == '1092679281/Android-' }}
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.repository == '1092679281/Android-' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest

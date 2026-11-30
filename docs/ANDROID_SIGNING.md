@@ -72,6 +72,13 @@
 - 两轮 CI Debug keystore 不同，Debug artifact 不能作为跨构建覆盖更新包；这符合第 1 节规则。
 - 原用户 R58.5 Debug 证书仍为 `24abcd283ba26f3d92c7d1d2d683ac02abc4791c52dc10f55e4f3217e46a6176`，原始 keystore 未保存，不能从 APK 还原私钥。请勿声称当前 CI Debug APK 可直接覆盖原安装包。
 
+## 4.2 0.1.47 座舱 Debug 迁移
+
+0.1.47 座舱 Debug 使用 `com.mcarplay.app`，证书 SHA-256 为
+`fe420e521da73227e2514da736be4230ca34b43aa0f150ebd3b1a606d399d5bd`。
+从已安装的调试版切换至固定签名正式版前，须按第 5 节确认实际证书和一次性迁移方案。
+PR 的 Android 17 覆盖安装演练使用同一临时证书测试版本递增。
+
 ## 5. 正式发布前检查清单
 
 - [ ] 确认 GitHub Actions Secrets 中已有正确的长期 keystore；如果不存在，先由用户在自己的可信电脑上生成。
@@ -106,6 +113,7 @@ certutil -hashfile .\release-cert.der SHA256
 - `.github/workflows/verify-r56-source.yml`：负责源码重建、测试、Lint 和 Debug 候选包验证。Debug 包是验证产物，不是正式 OTA。
 - `.github/workflows/publish-lacrosse-ota.yml`：
   - PR：生成一次性 rehearsal keystore，构建前后两个测试版本，并在 Android 模拟器上验证同签名覆盖安装；临时密钥只用于本次测试。
+  - 整合补丁更新：维护分支更改 0.1.48 整合补丁时，先验证签名配置，再用同一固定证书构建并核对正式候选包。候选包保存在 Actions 产物中，公开 OTA 仍走发行审核。
   - Tag / 手动发布：读取持久化 Release Secrets 和 `OTA_SIGNER_SHA256`，构建固定签名的 StandardRelease，并验证签名与版本连续性。
 - 正式 APK 必须来自上述 OTA 工作流，不得用 Debug artifact 替代。
 
