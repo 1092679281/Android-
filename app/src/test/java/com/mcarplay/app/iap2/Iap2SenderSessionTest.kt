@@ -77,10 +77,7 @@ class Iap2SenderSessionTest {
             assertTrue(order.indexOf(Iap2MessageIds.MFI_AUTHENTICATION_SUCCEEDED) < order.indexOf(Iap2MessageIds.START_IDENTIFICATION))
             assertEquals("E2LB", endpoint.receiverSignals.model)
             val expected = E2lbAvailabilityBodyPolicy.body(E2lbAvailabilityBodyPolicy.Shape.SINGLE_GROUP, mac)
-            assertTrue(
-                "auth-first test config must not enable the independent dual-group experiment",
-                accessory.availabilityBody?.contentEquals(expected) == true,
-            )
+            assertTrue("auth-first test config must not enable the independent dual-group experiment", accessory.availabilityBody?.contentEquals(expected) == true)
         } finally {
             phone.close()
             peer.close()

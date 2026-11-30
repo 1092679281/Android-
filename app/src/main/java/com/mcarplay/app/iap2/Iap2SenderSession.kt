@@ -615,7 +615,6 @@ class Iap2SenderSession internal constructor(
                     )
                 }
             }
-
         }
         availabilityBefore?.let { before ->
             val after = channel.snapshot(availabilityReceipt)
